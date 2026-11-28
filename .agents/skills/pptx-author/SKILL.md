@@ -7,6 +7,11 @@ description: Produce a .pptx file on disk (headless) instead of driving a live P
 
 Use this skill when running **headless** (managed-agent / CMA mode) and you need to deliver a PowerPoint deck as a **file artifact** rather than editing a live document via `mcp__office__powerpoint_*`.
 
+## Read first
+
+- `../../references/style/chart-style-guide.md`
+- `../../references/contracts/model-data-contract.md`
+
 ## Output contract
 
 - For company/run workspaces, write to `<run>/deck.pptx`.
@@ -21,6 +26,7 @@ Before building the deck, confirm these artifacts exist and are current:
 - `<run>/outputs.json`
 - `<run>/data/normalized/model_extracts/`
 - Charts under `<run>/assets/charts/`
+- Chart specs under `<run>/data/normalized/chart_specs/` when available
 - `report.md`
 - Passing model/output validations: `<run>/data/scripts/validation/recalc.py`, `validate_model.py`, and `validate_outputs.py` must have run successfully after the latest model change.
 
@@ -48,11 +54,11 @@ prs.save("<run>/deck.pptx")  # or ./out/pitch-<target>.pptx for standalone non-r
 
 - **One idea per slide.** Title states the takeaway; body supports it.
 - **Every number traces to the model.** Every material figure must trace to a named key in `outputs.json` or a `data/normalized/model_extracts/` entry, not just a raw cell address. Footnote the output key and run id. Do not manually type target prices, returns, multiples, or scenario values unless they are copied from `outputs.json` and the output key is recorded.
-- **Use run assets.** Source charts/images only from `<run>/assets/charts/` or `<run>/assets/screenshots/`; do not embed raw captures directly from `<run>/data/raw/`.
+- **Use run assets and chart specs.** Source charts/images only from `<run>/assets/charts/` or `<run>/assets/screenshots/`; prefer assets generated from `chart_specs`; do not embed raw captures directly from `<run>/data/raw/`.
 - **Use the firm template** when one is mounted at `./templates/`; otherwise default layouts.
 - **Scripts.** Prefer run-specific scripts under `<run>/data/scripts/presentation/` for deck generation and asset prep. Before delivery, run `<run>/data/scripts/validation/validate_artifacts.py` (or create it if missing) to assert material numbers in `deck.pptx` inputs/spec/source tables match `outputs.json` within tolerance.
 - **Initial coverage structure**: title, agenda, investment summary, company overview, business model, market/industry, competitive landscape/peers, financial trends, model/scenarios, valuation, thesis tracker/catalysts, risks, and final End/Q&A slide.
-- **Visual density**: include charts/images where they improve analysis; avoid all-text decks.
+- **Visual density**: include charts/images where they improve analysis; avoid all-text decks, but split crowded slides instead of placing several small unrelated images on one slide.
 - **No external sends.** This skill writes a file; it never emails or uploads.
 
 ## When NOT to use

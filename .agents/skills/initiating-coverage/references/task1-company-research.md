@@ -4,12 +4,12 @@ This document provides step-by-step instructions for executing Task 1 (Company R
 
 ## Task Overview
 
-**Purpose**: Research company's business, management, competitive position, industry, and risks.
+**Purpose**: Research the company's business, products/services, revenue streams, management, competitive position, market structure, expenses, segment economics, qualitative/quantitative KPIs, and risks. Task 1 must create the deep company/market understanding needed before modeling and before any presentation logic is drafted.
 
 **Prerequisites**: ✅ None (fully independent)
 - Company name or ticker symbol only
 
-**Output**: Company Research Document (6,000-8,000 words)
+**Output**: Company Research Document (6,000-8,000 words) plus a driver map section/table inside that document: product/service → revenue stream → pricing/customer → KPI or qualitative signal → cost/expense line → model driver or thesis pillar.
 
 ---
 
@@ -47,12 +47,15 @@ This document provides step-by-step instructions for executing Task 1 (Company R
 - Company founding date, headquarters, employee count
 - Revenue size and growth trajectory (if available)
 - Product portfolio and pricing
+- Products/services inside each reported revenue stream
 - Customer segments and case studies
 - Management backgrounds and track records
 - Competitive landscape and market share
 - Industry trends and growth drivers
 - Regulatory considerations
-- High-level financial metrics (from 10-K prose, not detailed extraction)
+- Segment economics, gross margins, cost-of-revenue drivers, and operating expense structure
+- Qualitative/non-model KPIs that explain model assumptions indirectly (for example seats, usage, bookings, active customers, ARR, volumes, take rate, utilization)
+- High-level financial metrics (from filings/Koyfin/10-K prose; detailed extraction belongs to modeling)
 
 ---
 
@@ -84,31 +87,43 @@ This document provides step-by-step instructions for executing Task 1 (Company R
    - Products/services
    - Key customers
 
-### Step 2: Business Model Analysis
+### Step 2: Business Model, Product, Revenue Stream, and Expense Analysis
 
 1. **Map revenue streams**
    - What does the company sell?
-   - How is it priced? (subscription, transaction, license, etc.)
+   - Which products/services sit inside each reported revenue stream?
+   - How is it priced? (subscription, transaction, license, usage, seats, consumption, volume × ASP, etc.)
    - Who pays?
-   - What are typical deal sizes?
+   - What are typical deal sizes or unit economics?
 
-2. **Understand customer segments**
+2. **Build a product/service map**
+   - For each product/service, document customer use case, buyer, pricing, competitors, and whether it is a standalone revenue line or embedded in a broader segment.
+   - For software/internet companies, explicitly cover major products even if not separately disclosed (e.g., search/Bing, Office/M365, LinkedIn, GitHub, Dynamics, gaming, ads, cloud infrastructure).
+   - For industrial/consumer/financial companies, use sector-native product/service categories and driver primitives.
+
+3. **Understand customer segments**
    - Enterprise vs. SMB vs. consumer
    - Industries served
    - Geographic distribution
    - Customer concentration (top 10 customers)
 
-3. **Document go-to-market**
+4. **Document go-to-market**
    - Direct sales vs. channel partners
    - Sales cycle length
    - Customer acquisition strategy
    - Distribution model
 
-4. **Identify unit economics**
+5. **Identify unit economics and expense drivers**
    - LTV/CAC if available
-   - Gross margins
-   - Net revenue retention
-   - Payback periods
+   - Gross margins by product/segment where disclosed
+   - Cost-of-revenue drivers (hosting, content, hardware, labor, interchange, logistics, depreciation, etc.)
+   - Operating expense drivers (R&D, S&M, G&A and sector-specific lines)
+   - CapEx intensity and working-capital drivers
+   - Net revenue retention, churn, utilization, take rate, or other sector KPIs where relevant
+
+6. **Create the driver map**
+   - Map product/service → reported revenue stream → pricing/customer → KPI/qualitative signal → expense/cost line → model driver or thesis pillar.
+   - Qualitative KPIs do not need to be direct DCF inputs, but they must explain which model assumption they support indirectly.
 
 ### Step 3: Management Research
 
@@ -252,12 +267,15 @@ Identify 8-12 risks across four categories. For each risk, write 50-100 words.
    - Insider ownership
    - Management track record assessment
 
-4. **Products & Services** (700-1,000 words)
+4. **Products, Services & Revenue Streams** (1,000-1,500 words)
    - Detailed product portfolio
+   - Products/services inside each reported revenue stream
    - Key features and capabilities
    - Product differentiation
    - Target customers and use cases
    - Pricing models and typical deal sizes
+   - Revenue recognition/mechanics where material
+   - Qualitative KPIs that explain demand or monetization
 
 5. **Customers & Go-to-Market** (500-700 words)
    - Customer segments and profiles
@@ -273,6 +291,8 @@ Identify 8-12 risks across four categories. For each risk, write 50-100 words.
    - Key trends and drivers
    - Regulatory environment
    - Industry dynamics
+   - Market structure and value chain
+   - How market growth maps to the company's revenue streams
 
 7. **Competitive Landscape** (700-1,000 words)
    - Analysis of 5-10 key competitors
@@ -288,7 +308,14 @@ Identify 8-12 risks across four categories. For each risk, write 50-100 words.
    - Market share opportunity
    - Penetration strategy
 
-9. **Risk Assessment** (600-900 words)
+9. **Expense, Margin & Driver Map** (700-1,000 words)
+   - Gross margin by product/segment where disclosed
+   - Cost-of-revenue drivers
+   - R&D, S&M, G&A and sector-specific operating expense drivers
+   - CapEx and working-capital drivers
+   - Driver map table: product/service → revenue stream → KPI/qualitative signal → cost/expense line → model driver or thesis pillar
+
+10. **Risk Assessment** (600-900 words)
    - Company-specific risks (4-6)
    - Industry/market risks (3-4)
    - Financial risks (2-3)
@@ -350,12 +377,13 @@ TABLE OF CONTENTS
 1. Company Overview
 2. Company History
 3. Management Team
-4. Products & Services
+4. Products, Services & Revenue Streams
 5. Customers & Go-to-Market
 6. Industry Overview
 7. Competitive Landscape
 8. Market Opportunity (TAM)
-9. Risk Assessment
+9. Expense, Margin & Driver Map
+10. Risk Assessment
 
 ======================================
 
@@ -376,9 +404,9 @@ TABLE OF CONTENTS
 
 [Governance section]
 
-4. PRODUCTS & SERVICES (700-1,000 words)
+4. PRODUCTS, SERVICES & REVENUE STREAMS (1,000-1,500 words)
 
-[Content]
+[Content, including product/service map by revenue stream]
 
 5. CUSTOMERS & GO-TO-MARKET (500-700 words)
 
@@ -396,7 +424,11 @@ TABLE OF CONTENTS
 
 [Content]
 
-9. RISK ASSESSMENT (600-900 words)
+9. EXPENSE, MARGIN & DRIVER MAP (700-1,000 words)
+
+[Content, including product/service → revenue stream → KPI/qualitative signal → cost/expense line → model driver or thesis pillar]
+
+10. RISK ASSESSMENT (600-900 words)
 
 Company-Specific Risks:
 [4-6 risks with descriptions]
@@ -423,15 +455,18 @@ DATA SOURCES
 A successful Task 1 completion should deliver:
 
 1. Meet 6,000-8,000 word target (verify word count)
-2. Include all 9 required sections with target word counts
+2. Include all 10 required sections with target word counts
 3. Provide substantive analysis, not just description
 4. Use specific examples and quantitative data
 5. Cite all sources properly
 6. Enable reader to understand:
    - What the company does and how it makes money
+   - Which products/services sit in each revenue stream
+   - How KPIs and qualitative signals affect model drivers indirectly
    - Quality and track record of management team
    - Company's competitive position
    - Market opportunity size
+   - Expense, margin, CapEx, and working-capital drivers
    - Key risks to consider
 
 ---

@@ -11,6 +11,11 @@ Coordinate the correct skills across the full earnings cycle. This is a workflow
 
 Use this to decide which skill should run depending on where the company is in the earnings cycle.
 
+## Read first
+
+- `../../references/contracts/model-data-contract.md` when earnings affect model data/outputs
+- `../../references/style/chart-style-guide.md` when earnings charts are produced
+
 ## Skill Map
 
 | Situation | Use |
@@ -18,7 +23,7 @@ Use this to decide which skill should run depending on where the company is in t
 | Before earnings | `earnings-preview` |
 | Release is out, call not available | `earnings-flash-reaction` |
 | Release and call/transcript are available | `earnings-analysis` |
-| New actuals/guidance affect estimates | `model-update` |
+| New actuals/guidance affect canonical model data | `model-data-prep` then `model-update` |
 | Thesis pillar, risk, catalyst, or conviction changed | `thesis-tracker` |
 | Need Excel model audit | `audit-xls` |
 | Need final note/deck | `morning-note`, `pptx-author`, `xlsx-author` |
@@ -81,12 +86,12 @@ Use `model-update` if any of the following changed:
 - Expense line assumptions (S&M, R&D, G&A or sector equivalents)
 - Share count
 - Cash/debt
-- Capex
+- Capex / capex intensity / AI or growth investment assumptions
 - Working capital
 - WACC / FX / commodity assumptions
 - Target multiple or valuation framework
 
-**Update `Drivers & Assumptions` before writing any note or report.** The model sheets (`Model - Bear`, `Model - Base`, `Model - Bull`) are read-only and update automatically when `Drivers & Assumptions` changes.
+**Update canonical data before writing any note or report.** New actuals go to `actuals.json`; changed forward drivers go to `assumptions.json`; changed segments/metrics/forecast methods go to `model_config.json`. Then update `Drivers & Assumptions`; model sheets are read-only and update automatically.
 
 Produce:
 

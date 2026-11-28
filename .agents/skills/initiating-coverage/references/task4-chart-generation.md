@@ -4,13 +4,14 @@ This document provides step-by-step instructions for executing Task 4 (Chart Gen
 
 ## Task Overview
 
-**Purpose**: Generate 25-35 professional financial charts for the report.
+**Purpose**: Generate reusable chart specs plus 25-35 professional financial charts for the report and deck.
 
 **Prerequisites**: ⚠️ Verify before starting
 - **Hard prerequisites** (must exist in the run folder before chart generation):
   - `<run>/model.xlsx` — the financial model (with Task 3 valuation tabs)
   - `<run>/outputs.json` — named valuation/model outputs for chart data
   - `<run>/data/normalized/model_extracts/` — extracted data tables from the model
+  - `<run>/data/normalized/actuals.json`, `model_config.json`, `assumptions.json` — canonical model data when needed
 - **Required**: Company research from Task 1
   - Company history, milestones (for timeline charts)
   - Management team, org structure (for org charts)
@@ -42,8 +43,9 @@ This task requires outputs from all three previous tasks. Starting without them 
 
 Do not attempt to create placeholder charts or skip charts due to missing data.
 
-**Output**: 25-35 Professional Chart Files (PNG/JPG, 300 DPI)
-- **Chart generation scripts** → `<run>/data/scripts/charts/` (one focused script per chart)
+**Output**: 25-35 professional chart specs plus rendered chart files (PNG/SVG/HTML as appropriate; PNG at 300 DPI for report images)
+- **Chart specs** → `<run>/data/normalized/chart_specs/`
+- **Chart generation scripts** → `<run>/data/scripts/charts/` (one focused script per chart or chart family)
 - **Final used charts** → `<run>/assets/charts/`
 - **Unused / intermediate chart outputs** → `<run>/data/intermediate/`
 
@@ -91,7 +93,7 @@ Do not attempt to create placeholder charts or skip charts due to missing data.
 
 ## Chart Requirements: 25 Required + 10 Optional
 
-**IMPORTANT**: Task 5 (Report Assembly) will embed **ALL charts created** throughout the report. The report requires dense visual content (1 chart every 200-300 words), so create comprehensive chart coverage.
+**IMPORTANT**: Task 5 (Report Assembly) should use final charts throughout the report for visual density, but avoid duplicate visuals with the same message. Create comprehensive chart coverage, but combine, split, or move redundant visuals to appendix rather than forcing clutter.
 
 ### 4 MANDATORY Charts (Non-Negotiable) ⭐
 
@@ -104,7 +106,7 @@ These 4 charts are critical visualizations that MUST be present:
 
 ### 25 REQUIRED Charts (Complete Set)
 
-Create all 25 of these charts. Each has a specific purpose in Task 5:
+Create all 25 of these chart specs/assets when data is available. Each has a specific purpose in Task 5:
 
 **Investment Summary Section (1 chart):**
 - chart_01: Stock Price Performance (12-24 months)
@@ -206,6 +208,8 @@ Understanding where each chart's data comes from:
 ---
 
 ## Step-by-Step Chart Generation Workflow
+
+**⛔ HARD GATE: Every chart must be specified as a `chart_specs/*.json` BEFORE being rendered to `<run>/assets/charts/>`.** Each spec defines chart type, data sources (`outputs.json`, model extracts, canonical JSONs, or citations), visual encoding, and formatting. The `chart-creation` renderer reads these specs deterministically to produce PNG/SVG/HTML assets. Scripts under `<run>/data/scripts/charts/>` must either generate specs first or consume existing specs — never hand-code chart visual properties from memory. Unused/intermediate outputs belong in `<run>/data/intermediate/>`, not `assets/charts/`.
 
 ### Step 1: Set Up Environment and Script Structure
 
@@ -313,7 +317,7 @@ def create_revenue_by_product_chart():
     # Formatting
     ax.set_xlabel('Year', fontsize=12, fontweight='bold')
     ax.set_ylabel('Revenue ($M)', fontsize=12, fontweight='bold')
-    ax.set_title('Figure 3 - Revenue by Product/Segment (2020-2029E)',
+    ax.set_title('Revenue by Product/Segment (2020-2029E)',
                  fontsize=14, fontweight='bold', pad=20)
 
     # Legend
@@ -374,7 +378,7 @@ def create_revenue_by_geography_chart():
     # Formatting
     ax.set_xlabel('Year', fontsize=12, fontweight='bold')
     ax.set_ylabel('Revenue ($M)', fontsize=12, fontweight='bold')
-    ax.set_title('Figure 4 - Revenue by Geography (2020-2029E)',
+    ax.set_title('Revenue by Geography (2020-2029E)',
                  fontsize=14, fontweight='bold', pad=20)
     ax.set_xticks(x)
     ax.set_xticklabels(years_labels, rotation=45, ha='right')
@@ -426,7 +430,7 @@ def create_dcf_sensitivity_heatmap():
     # Formatting
     ax.set_xlabel('Terminal Growth Rate', fontsize=12, fontweight='bold')
     ax.set_ylabel('WACC', fontsize=12, fontweight='bold')
-    ax.set_title('Figure 28 - DCF Sensitivity Analysis ($/share)',
+    ax.set_title('DCF Sensitivity Analysis ($/share)',
                  fontsize=14, fontweight='bold', pad=20)
 
     # Rotate y-axis labels
@@ -479,7 +483,7 @@ def create_valuation_football_field():
     ax.set_yticks(y_positions)
     ax.set_yticklabels(valuation_methods, fontsize=11)
     ax.set_xlabel('Price Per Share ($)', fontsize=12, fontweight='bold')
-    ax.set_title('Figure 32 - Valuation Football Field',
+    ax.set_title('Valuation Football Field',
                  fontsize=14, fontweight='bold', pad=20)
 
     # Set x-axis limits
@@ -563,11 +567,13 @@ create_valuation_football_field()
 ```
 
 **Use consistent formatting across all charts:**
-- 300 DPI resolution
-- Professional color scheme
-- Clear labels, legends, and titles
-- Figure numbers (e.g., "Figure 5 - Company Timeline")
-- Source notes at bottom
+- Follow `../../../references/style/chart-style-guide.md`.
+- 300 DPI resolution for report PNGs; SVG/HTML when useful for deck-native charts.
+- Professional color scheme with consistent segment colors.
+- Clear labels, legends, and titles; no title/subtitle/legend/source overlap.
+- Do not include `Chart 01:` or `Figure 5 -` prefixes in visible chart titles; keep numbering in filenames/index.
+- Legend outside the plot area by default.
+- Source/path notes at bottom.
 
 ### Step 4B: Create Optional Charts (For 26-35 Total)
 
@@ -586,7 +592,7 @@ create_valuation_football_field()
 # chart_35: Analyst Price Target Distribution
 ```
 
-These optional charts provide additional visual storytelling and help achieve the "1 chart per 200-300 words" density target in Task 5.
+These optional charts provide additional visual storytelling. Use them when they add incremental insight; do not create redundant charts just to hit density.
 
 ### Step 5: Create Chart Index
 
@@ -658,8 +664,8 @@ def create_chart_index():
             f.write(f"  {chart}\n")
 
         f.write("\n" + "=" * 60 + "\n")
-        f.write("NOTE: Task 5 will embed ALL charts created (25-35) throughout\n")
-        f.write("the report for visual density (1 chart every 200-300 words).\n")
+        f.write("NOTE: Task 5 should use final charts comprehensively, but avoid\n")
+        f.write("redundant visuals with duplicate messages; use appendix when needed.\n")
 
     print("✓ Created: chart_index.txt")
 
@@ -734,11 +740,14 @@ verify_charts()
 ## Quality Standards
 
 ### Visual Quality
-- [ ] High resolution (300 DPI minimum)
+- [ ] High resolution (300 DPI minimum for report PNGs)
 - [ ] Professional color scheme (consistent across all charts)
 - [ ] Clear, legible text (no fonts smaller than 9pt)
 - [ ] Proper aspect ratio (no distortion)
 - [ ] No pixelation or artifacts
+- [ ] Legend outside plot area unless there is a specific reason
+- [ ] Title/subtitle/legend/source do not overlap
+- [ ] Actual vs Estimate is visually clear
 
 ### Data Accuracy
 - [ ] Data matches source (financial model and valuation)
@@ -749,15 +758,16 @@ verify_charts()
 
 ### Formatting Quality
 - [ ] Consistent styling across all charts
-- [ ] Proper figure numbering (sequential)
+- [ ] Proper chart numbering in filenames/index, not visible title prefixes
 - [ ] Clear titles and captions
-- [ ] Source notes on every chart
+- [ ] Source/path notes on every chart
 - [ ] Professional appearance
 
 ### Completeness
 - [ ] All 4 mandatory charts created
-- [ ] 25-35 total charts
+- [ ] 25-35 total useful chart specs/assets when data supports them
 - [ ] Proper file naming (chart_01, chart_02, etc.)
+- [ ] Chart specs created under `data/normalized/chart_specs/`
 - [ ] Chart index created
 - [ ] Ready for embedding in `report.md` (or DOCX if explicitly requested)
 
@@ -845,7 +855,7 @@ A successful chart package should:
 11. Be accurate and auditable to source data (model/valuation)
 12. Final used charts saved under `<run>/assets/charts/`; chart index created; zip only if explicitly requested
 
-**Remember**: Task 5 will embed ALL charts created (25-35) throughout the report for visual density.
+**Remember**: Task 5 should use final charts throughout the report for visual density, but redundant visuals should be combined, improved, or moved to appendix rather than forced into the main narrative.
 
 ---
 

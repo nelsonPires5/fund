@@ -21,6 +21,11 @@ description: |
 
 # Comparable Company Analysis
 
+## Shared references
+
+- Read `../../references/style/chart-style-guide.md` when producing charts/visual outputs.
+- If comps feed a company model, expose only final peer-derived assumptions/outputs to the company `outputs.json`; keep full peer tables in the separate comps artifact.
+
 ## ⚠️ CRITICAL: Data Source Priority (READ FIRST)
 
 **ALWAYS follow this data source hierarchy:**

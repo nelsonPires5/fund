@@ -5,6 +5,10 @@ description: Create comprehensive industry and sector landscape reports covering
 
 # Sector Overview
 
+## Shared references
+
+- Read `../../references/style/chart-style-guide.md` when producing charts.
+- For HTML presentations, use `html-presentation-author` and `../../references/style/deck-design-system.md`.
 
 ## Workflow
 

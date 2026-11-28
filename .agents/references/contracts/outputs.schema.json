@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Canonical outputs.json",
+  "type": "object",
+  "required": ["model", "generated_at", "outputs"],
+  "properties": {
+    "model": {"type": "string"},
+    "generated_at": {"type": "string"},
+    "run_id": {"type": "string"},
+    "outputs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["value", "source"],
+        "properties": {
+          "value": {},
+          "label": {"type": "string"},
+          "type": {"type": "string"},
+          "unit": {"type": "string"},
+          "currency": {"type": "string"},
+          "scale": {"type": "string"},
+          "source": {
+            "type": "object",
+            "properties": {
+              "workbook": {"type": "string"},
+              "sheet": {"type": "string"},
+              "cell": {"type": "string"},
+              "extract": {"type": "string"}
+            },
+            "additionalProperties": true
+          },
+          "as_of": {"type": "string"}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

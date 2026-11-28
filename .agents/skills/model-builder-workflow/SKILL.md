@@ -11,17 +11,25 @@ Coordinate the correct modeling skills for building or updating public-equity va
 
 This workflow decides whether to build from scratch, update an existing model, run a DCF, run comps, audit a workbook, or produce Excel/PPT outputs.
 
+## Read first
+
+- `../../references/contracts/model-data-contract.md`
+- `../../references/style/workbook-style-guide.md`
+- `../../references/style/chart-style-guide.md` when charts/diagrams are requested
+
 ## Skill Map
 
 | Situation | Use |
 |---|---|
 | Build DCF from scratch | `dcf-model` |
 | Build or analyze peer multiples | `comps-analysis` |
+| Prepare model-ready canonical data | `model-data-prep` |
 | Build full financial model | `xlsx-author` with repo-standard model tabs |
 | Update existing model with new data | `model-update` |
 | Audit formulas and workbook integrity | `xlsx-author` conventions + run validation scripts |
 | Create Excel workbook | `xlsx-author` |
-| Create presentation | `pptx-author` |
+| Create reusable chart specs/assets | `chart-creation` |
+| Create presentation | `pptx-author` / `html-presentation-author` |
 | Full company report | `initiating-coverage` |
 
 ## Strict Phase Order
@@ -30,14 +38,15 @@ All model-builder runs must follow this sequence. Do not skip phases.
 
 | Phase | Artifacts | Pre-requisite |
 |---|---|---|
-| 1. Model / Valuation | `model.xlsx` | Historical data gathered |
-| 2. Workbook Validation | `data/scripts/validation/recalc.py`, `validate_model.py` pass | Phase 1 complete |
-| 3. Outputs + Extracts | `outputs.json`, `data/normalized/model_extracts/`, `validate_outputs.py` pass | Phase 2 complete |
-| 4. Charts / Diagrams | `assets/charts/`, `assets/diagrams/` | Phase 3 complete |
-| 5. Report | `report.md`, `validate_artifacts.py` pass if material numbers are hardcoded | Phases 3-4 complete |
-| 6. Presentation (optional) | `deck.pptx` / `deck.html`, `validate_artifacts.py` pass | Phases 3-5 complete |
+| 1. Canonical Data Prep | `actuals.json`, `model_config.json`, `assumptions.json`, consensus if available | Source data gathered |
+| 2. Model / Valuation | `model.xlsx` | Phase 1 complete |
+| 3. Workbook Validation | `data/scripts/validation/recalc.py`, `validate_model.py` pass | Phase 2 complete |
+| 4. Outputs + Extracts | `outputs.json`, `data/normalized/model_extracts/`, `validate_outputs.py` pass | Phase 3 complete |
+| 5. Charts / Diagrams | `data/normalized/chart_specs/`, `assets/charts/`, `assets/diagrams/` | Phase 4 complete |
+| 6. Report | `report.md`, `validate_artifacts.py` pass if material numbers are hardcoded | Phases 4-5 complete |
+| 7. Presentation (optional) | `deck.pptx` / `deck.html`, `validate_artifacts.py` pass | Phases 4-6 complete |
 
-**Guardrail:** Do not produce `outputs.json` until the workbook is recalculated with LibreOffice headless (or native Excel calculation in live Excel), formula-error scan is clean, and `validate_model.py` passes. Do not produce `report.md` before `outputs.json`, model extracts, validations, and charts are ready. Do not produce `deck.pptx`/`deck.html` before `report.md` is complete unless explicitly requested. Every chart and diagram must trace to a value in `outputs.json` or model extracts. Before final delivery, `validate_outputs.py` and, when reports/decks exist, `validate_artifacts.py` must pass.
+**Guardrail:** Do not build/update `model.xlsx` from raw exports directly when canonical files exist. Create/update canonical data first, then build/recalc the workbook. Do not produce `outputs.json` until the workbook is recalculated with LibreOffice headless (or native Excel calculation in live Excel), formula-error scan is clean, and `validate_model.py` passes. Do not produce `report.md` before `outputs.json`, model extracts, validations, and charts are ready. Do not produce `deck.pptx`/`deck.html` before `report.md` is complete unless explicitly requested. Every chart and diagram must trace to `chart_specs`, `outputs.json`, model extracts, or canonical data. Before final delivery, `validate_outputs.py` and, when reports/decks exist, `validate_artifacts.py` must pass.
 
 ## Workflow
 
@@ -78,7 +87,7 @@ Required inputs:
 - Key operating KPIs the company reports and guides on
 - Quarterly actuals and quarterly consensus from Koyfin (annual is a cross-check, not the primary source)
 
-These discovered streams populate the company-specific section of `Drivers & Assumptions` as quarterly, line-item-specific assumptions.
+These discovered streams first populate `model_config.json` and `assumptions.json`; then they populate the company-specific section of `Drivers & Assumptions` as quarterly, line-item-specific assumptions.
 
 If inputs are missing, use available sources and clearly label assumptions.
 
@@ -88,9 +97,10 @@ Use this routing:
 
 ```markdown
 If building intrinsic valuation:
-1. `dcf-model`
-2. `xlsx-author` conventions and run validation scripts if Excel is created
-3. Optional external `comps-analysis` only if the user requests relative valuation or a peer sanity check; keep output outside `model.xlsx`
+1. `model-data-prep` for canonical JSONs
+2. `dcf-model`
+3. `xlsx-author` — **required**; must use `xlsx-author` builder conventions and run validation scripts to create/update `model.xlsx`
+4. Optional external `comps-analysis` only if the user requests relative valuation or a peer sanity check; keep output outside `model.xlsx`
 
 If updating an existing model:
 1. `model-update`
@@ -98,11 +108,12 @@ If updating an existing model:
 3. `thesis-tracker` if the update changes thesis or conviction
 
 If preparing an investment deliverable:
-1. `dcf-model`
-2. Optional external `comps-analysis` if relative valuation is needed
-3. Write `outputs.json` and `data/normalized/model_extracts/`
-4. Generate charts/diagrams from model outputs
-5. `initiating-coverage` for `report.md`, then `pptx-author` only if a deck is requested
+1. `model-data-prep` for canonical JSONs
+2. `dcf-model`
+3. Optional external `comps-analysis` if relative valuation is needed
+4. Write `outputs.json` and `data/normalized/model_extracts/`
+5. Use `chart-creation` to generate `chart_specs/*.json` BEFORE rendering chart assets to `assets/charts/`
+6. `initiating-coverage` for `report.md`, then `html-presentation-author` (default builder/template — do NOT generate `deck.html` unless explicitly requested) or `pptx-author` only if explicitly requested
 ```
 
 ### Step 4: Validate Model Logic
@@ -117,11 +128,11 @@ Check:
 
 * Historical numbers tie to source
 * Company-specific drivers/KPIs were discovered from filings/releases/presentations and populate `Drivers & Assumptions`
-* Forecast assumptions are explicit in `Drivers & Assumptions`, quarterly and line-item specific including macro/rate assumptions where relevant; each row has Bear/Base/Bull scenario columns; per-cell assumption rationale in cell comments
+* Forecast assumptions are explicit in `assumptions.json` and `Drivers & Assumptions`, quarterly and line-item specific including macro/rate assumptions where relevant; each row has Bear/Base/Bull scenario columns; per-cell assumption rationale in cell comments
 * Revenue is driver-first and sector-native, broken out by each reported stream; generic CAGR is clearly labeled as fallback
 * `Model - Bear`, `Model - Base`, `Model - Bull` sheets all from same template, read-only from `Drivers & Assumptions`; full line-item detail with growth/margin percentages visible inline
 * DCF references `Model - Bear`, `Model - Base`, `Model - Bull`; it does not duplicate the operating model or contain its own scenario blocks
-* FCF bridge is coherent
+* CapEx assumptions and CapEx intensity are explicit when material; FCF bridge is coherent
 * WACC/Ke inputs are sourced or clearly marked as assumptions
 * Terminal value does not dominate excessively without explanation
 * Sensitivity tables include the base case and at least one sector-native sensitivity
@@ -132,7 +143,7 @@ Check:
 * LibreOffice-headless recalculation and formula-error scan pass before `validate_model.py`; `validate_model.py` passes before `outputs.json` is generated
 * `validate_outputs.py` passes after `outputs.json` is generated from recalculated workbook cells
 * `validate_artifacts.py` passes before final report/deck delivery when downstream artifacts exist
-* `driver_map.json` may be used as a flexible intermediate schema mapping discovered revenue/cost streams to model rows; model generator expands rows based on discovered streams; do not create a separate skill for this
+* `driver_map.json` may be used as a flexible temporary schema mapping discovered revenue/cost streams to model rows; durable model architecture belongs in `model_config.json` and canonical data prep
 
 ### Step 5: Produce Valuation Bridge
 
@@ -197,6 +208,9 @@ Recommend:
 ## Guardrails
 
 * Follow the strict phase order above. Do not produce `report.md` or `deck.pptx` before `outputs.json` and charts are ready.
+* **⛔ Model workbook gate**: `model.xlsx` must be created by `xlsx-author` builder or a run-specific copied builder script — never hand-built with generic `openpyxl`/`xlsxwriter` calls from memory.
+* **⛔ Chart gate**: `chart_specs/*.json` must be created via `chart-creation` BEFORE any static chart assets land in `<run>/assets/charts/>`; every chart render traces to a spec.
+* **⛔ Deck gate**: HTML decks must use `html-presentation-author` default builder/template; do not generate `<run>/deck.html` unless the user explicitly requests a built presentation.
 * Do not hardcode calculated model outputs.
 * Generate `outputs.json` only after LibreOffice-headless workbook recalc, formula-error scan, and model validation pass; extract values from recalculated workbook cells.
 * Clearly distinguish sourced data from assumptions.

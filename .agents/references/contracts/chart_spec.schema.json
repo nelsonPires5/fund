@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Canonical chart spec",
+  "type": "object",
+  "required": ["id", "title", "chart_type", "sources"],
+  "anyOf": [
+    {"required": ["series"]},
+    {"required": ["bar_series"]},
+    {"required": ["line_series"]},
+    {"required": ["ranges"]},
+    {"required": ["price_history"]},
+    {"required": ["columns", "rows"]},
+    {"required": ["rows", "columns", "values"]}
+  ],
+  "properties": {
+    "id": {"type": "string"},
+    "title": {"type": "string"},
+    "subtitle": {"type": "string"},
+    "takeaway": {"type": "string"},
+    "chart_type": {
+      "enum": ["bar_line", "stacked_bar", "stacked-bar", "line", "heatmap", "football_field", "football-field", "stock_target", "stock-target", "table", "bar", "column", "pie"]
+    },
+    "unit": {"type": "string"},
+    "theme": {"enum": ["auto", "light", "dark"]},
+    "x_labels": {"type": "array", "items": {"type": ["string", "number"]}},
+    "estimate_mask": {"type": "array", "items": {"type": "boolean"}},
+    "series": {"$ref": "#/$defs/seriesArray"},
+    "bar_series": {"$ref": "#/$defs/seriesArray"},
+    "line_series": {"$ref": "#/$defs/seriesArray"},
+    "price_history": {"type": "array"},
+    "current_price": {"type": ["number", "null"]},
+    "model_target": {"type": ["number", "null"]},
+    "consensus_target": {"type": ["number", "null"]},
+    "consensus_high": {"type": ["number", "null"]},
+    "consensus_low": {"type": ["number", "null"]},
+    "ranges": {"type": "array", "items": {"type": "object"}},
+    "rows": {"type": "array"},
+    "columns": {"type": "array"},
+    "values": {"type": "array"},
+    "base_case": {"type": "object"},
+    "table": {
+      "type": "object",
+      "properties": {
+        "headers": {"type": "array"},
+        "rows": {"type": "array"}
+      },
+      "additionalProperties": true
+    },
+    "sources": {"type": "array", "items": {"type": "object"}},
+    "outputs": {
+      "type": "object",
+      "properties": {
+        "png": {"type": "string"},
+        "svg": {"type": "string"},
+        "html": {"type": "string"}
+      },
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "seriesArray": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "data"],
+        "properties": {
+          "name": {"type": "string"},
+          "metric": {"type": "string"},
+          "segment": {"type": "string"},
+          "axis": {"enum": ["left", "right"]},
+          "type": {"type": "string"},
+          "data": {"type": "array"},
+          "source_key": {"type": "string"},
+          "format": {"type": "string"},
+          "color": {"type": "string"},
+          "estimate_mask": {"type": "array", "items": {"type": "boolean"}}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

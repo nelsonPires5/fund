@@ -11,6 +11,10 @@ Create a fast, pre-call reaction to an earnings release. This is not a full earn
 
 This skill should be used before `earnings-analysis` when speed matters.
 
+## Read first
+
+- `../../references/contracts/model-data-contract.md` if the flash identifies likely model changes.
+
 ## What This Produces
 
 A concise flash note covering:
@@ -67,7 +71,8 @@ Focus on the 3–5 most important items:
 - Segment mix
 - Customer growth / churn / ARPU / GMV / TPV / AUM / NPLs / occupancy / same-store sales
 - Cash flow and balance sheet
-- Capex or buyback changes
+- Capex / capex intensity / AI or growth investment changes
+- Buyback changes
 - Management language in release/shareholder letter
 
 ### Step 4: Assess Thesis and Model Impact
@@ -77,7 +82,7 @@ Classify:
 | Dimension | Output |
 |---|---|
 | Thesis impact | Positive / negative / neutral / unclear |
-| Model impact | None / small / medium / large |
+| Model impact | None / small / medium / large; flag affected canonical files (`actuals.json`, `assumptions.json`, `model_config.json`) if known |
 | Estimate direction | Up / down / unchanged / wait for call |
 | Valuation impact | Higher / lower / unchanged / wait for call |
 | Conviction | Higher / lower / unchanged |

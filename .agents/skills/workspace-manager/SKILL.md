@@ -7,6 +7,10 @@ description: Create and maintain sector, industry, company, and run folders for 
 
 Use this skill for file organization only. It does not perform valuation or write thesis content.
 
+## Read first
+
+- `../../references/contracts/model-data-contract.md` when creating or revising run layouts.
+
 ## Company layout
 
 ```text
@@ -20,7 +24,13 @@ sectors/<sector>/industries/<industry>/companies/<ticker>/
         scripts/              # reusable data-processing or analysis scripts
         intermediate/         # work-in-progress data; do not use in deliverables
         normalized/
+          actuals.json
+          consensus_estimates.json
+          model_config.json
+          assumptions.json
           model_extracts/     # structured CSV/JSON extracts from model.xlsx
+          chart_data.json
+          chart_specs/        # reusable chart specifications
       assets/
         charts/               # final charts used in report and deck
         screenshots/          # final screenshots used in report and deck
@@ -28,6 +38,8 @@ sectors/<sector>/industries/<industry>/companies/<ticker>/
       model.xlsx
       outputs.json
       report.md
+      deck.spec.json
+      deck.html
       deck.pptx
 ```
 
@@ -88,11 +100,17 @@ Each run gets a manifest:
     "scripts": "data/scripts/",
     "intermediate": "data/intermediate/",
     "normalized_data": "data/normalized/",
+    "actuals": "data/normalized/actuals.json",
+    "consensus_estimates": "data/normalized/consensus_estimates.json",
+    "model_config": "data/normalized/model_config.json",
+    "assumptions": "data/normalized/assumptions.json",
     "model_extracts": "data/normalized/model_extracts/",
+    "chart_specs": "data/normalized/chart_specs/",
     "assets": "assets/",
     "model": "model.xlsx",
     "outputs": "outputs.json",
     "report": "report.md",
+    "deck_spec": "deck.spec.json",
     "deck_html": "deck.html",
     "deck": "deck.pptx"
   },
@@ -107,8 +125,9 @@ Each run gets a manifest:
 - Raw source captures under `runs/*/data/raw/` should not be committed.
 - Put reusable data-processing or analysis scripts under `data/scripts/`.
 - Put work-in-progress data under `data/intermediate/`; never use intermediate data directly in deliverables.
-- Put model-ready cleaned data under the active run's `data/normalized/` when needed.
+- Put canonical model-ready data under the active run's `data/normalized/`: `actuals.json`, `consensus_estimates.json`, `model_config.json`, and `assumptions.json`.
 - Put structured CSV/JSON extracts from `model.xlsx` under `data/normalized/model_extracts/`.
+- Put reusable chart specs under `data/normalized/chart_specs/`; final rendered charts go under `assets/charts/`.
 - `assets/` is for final, curated assets only. Every file under `assets/` must be directly referenced by a deliverable (`report.md` or `deck.pptx`). Do not dump raw screenshots, intermediate charts, or scratch work here.
 - Put final charts under `assets/charts/`, diagrams under `assets/diagrams/`, and screenshots under `assets/screenshots/`.
 - Use `model.xlsx` for workbook/model artifacts by default in this comparison phase.

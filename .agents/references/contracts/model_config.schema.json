@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Canonical model_config.json",
+  "type": "object",
+  "required": ["company", "currency", "scale", "periods", "scenarios", "metrics"],
+  "properties": {
+    "company": {
+      "type": "object",
+      "required": ["ticker", "name"],
+      "properties": {
+        "ticker": {"type": "string"},
+        "name": {"type": "string"},
+        "sector": {"type": "string"},
+        "fiscal_year_end": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "currency": {"type": "string"},
+    "scale": {"enum": ["ones", "thousands", "millions", "billions"]},
+    "periods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "fiscal_year", "period", "status"],
+        "properties": {
+          "id": {"type": "string"},
+          "fiscal_year": {"type": "integer"},
+          "period": {"type": "string"},
+          "status": {"enum": ["actual", "estimate"]},
+          "label": {"type": "string"}
+        }
+      }
+    },
+    "scenarios": {"type": "array", "items": {"enum": ["bear", "base", "bull"]}},
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label"],
+        "properties": {
+          "id": {"type": "string"},
+          "label": {"type": "string"},
+          "parent_id": {"type": "string"},
+          "type": {"type": "string"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["label", "type"],
+        "properties": {
+          "label": {"type": "string"},
+          "type": {"enum": ["currency", "number", "percentage", "multiple", "shares", "bps", "text", "boolean"]},
+          "unit": {"type": "string"},
+          "format": {"type": "string"},
+          "role": {"type": "string"},
+          "calculation": {"type": "string"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "forecast_methods": {"type": "object"},
+    "output_keys": {"type": "object"},
+    "checks": {"type": "array", "items": {"type": "object"}}
+  },
+  "additionalProperties": true
+}

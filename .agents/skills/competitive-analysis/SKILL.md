@@ -7,6 +7,11 @@ description: Framework for building competitive landscape decks — market posit
 
 Build a complete competitive analysis deck. This is a two-phase process: gather requirements and get outline approval first, then build.
 
+## Shared references
+
+- Read `../../references/style/chart-style-guide.md` when producing quantitative charts.
+- If creating an HTML deck, follow `../../references/style/deck-design-system.md` via `html-presentation-author`.
+
 ## Environment check
 
 This skill works in both the PowerPoint add-in and chat. Identify which you're in before starting — the mechanics differ, the workflow doesn't:
@@ -79,8 +84,9 @@ When the user specifies something, that's a requirement, not a suggestion:
 - Same element type = same size throughout the deck
 
 **Charts:**
-- Legend inside the chart boundary, not floating over the plot area
-- Right-side legend for pies (≤6 slices), bottom legend for line/bar (≤4 series)
+- Follow the shared chart style guide unless the user supplied a stricter template.
+- Legend outside or clearly separated from the plot area; never over data.
+- Right-side legend for pies (≤6 slices), bottom/right legend for line/bar (≤4 series)
 - More than 6 series → split into multiple charts or use a table
 - Pie charts show percentages on slices, not just in the legend
 

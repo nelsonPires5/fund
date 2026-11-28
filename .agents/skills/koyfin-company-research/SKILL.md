@@ -7,14 +7,20 @@ description: Navigate the Koyfin app for company/ticker research and extract str
 
 Use this skill to research one company ticker in `https://app.koyfin.com` and extract structured tab data.
 
+## Read first
+
+- `../../references/contracts/model-data-contract.md` for raw/source-normalized vs canonical model data boundaries.
+
 ## Before navigating
 
 1. Load the browser-harness skill: `/Users/nelson/.agents/skills/browser-harness/SKILL.md`.
 2. Use the user's authenticated Chrome session. Do not enter credentials or change account settings.
 3. Put temporary debug logs and scratch outputs under `/tmp/<TICKER>/<tab-slug>/` while iterating.
 4. For a company research/model run, write final raw Koyfin exports to the active run at `<run>/data/raw/koyfin/`.
-5. Raw exports and raw screenshots are source captures and must remain under `data/raw/` (ignored by git). If a screenshot/chart will be used in `report.md` or a presentation, copy or regenerate a curated version under `<run>/assets/charts/` or `<run>/assets/screenshots/`.
-6. Keep only final skill/docs/scripts in the repo.
+5. Raw exports and raw screenshots are source captures and must remain under `data/raw/` (ignored by git). If useful, also write source-normalized Koyfin files under `<run>/data/normalized/source_koyfin/` without changing model architecture.
+6. Do **not** generate canonical `actuals.json`, `model_config.json`, or `assumptions.json` here; that belongs to `model-data-prep` after filings/transcripts/Koyfin are reconciled.
+7. If a screenshot/chart will be used in `report.md` or a presentation, copy or regenerate a curated version under `<run>/assets/charts/` or `<run>/assets/screenshots/`.
+8. Keep only final skill/docs/scripts in the repo.
 
 ## Company research workflow
 
@@ -66,8 +72,8 @@ If preflight returns `status: "auth_required"`, stop normal extraction, save tha
 Raw Koyfin screenshots are evidence, not final visuals. When a chart/table/screenshot is useful for a report or deck:
 
 1. Keep the original under `<run>/data/raw/koyfin/<tab-slug>/`.
-2. Create a cleaned chart or selected screenshot under `<run>/assets/charts/` or `<run>/assets/screenshots/`.
-3. Reference only the asset path from `report.md`, `deck.spec.json`, or `deck.html`.
+2. Prefer passing structured data to `chart-creation` so it can create a reusable `chart_spec` and cleaned chart under `<run>/assets/charts/`. Use selected screenshots under `<run>/assets/screenshots/` only when the screenshot itself is the evidence.
+3. Reference only the curated asset path or chart spec from `report.md`, `deck.spec.json`, or `deck.html`.
 4. Include the originating raw file/tab in `manifest.json` or the figure source line.
 
 ## Security Analysis tab map

@@ -501,7 +501,7 @@ Valuation Implications:
 
 ## Step-by-Step Report Assembly Workflow
 
-### Step 1: Verify model-first prerequisites
+### Step 1: Verify model-backed report prerequisites
 
 Before writing anything, verify the run folder contains:
 
@@ -719,7 +719,8 @@ If any item fails, fix before delivery.
 
 A successful equity research report should:
 
-1. **Be model-first**
+1. **Be model-backed after research-first setup**
+   - Deep company/market research and thesis tracker were completed before modeling.
    - `model.xlsx` exists before report creation.
    - `outputs.json` has stable keys for every material number.
    - `data/normalized/model_extracts/` contains tables used by charts/report.
@@ -795,3 +796,32 @@ This is not a draft. This is not a summary. This is not an outline. This is the 
 **If running low on tokens, that's expected and acceptable for this task. Keep going.**
 
 This represents the complete professional work product. Deliver institutional-quality research worthy of a $1M+ investment decision.
+
+---
+
+## 🚫 FAIL CONDITIONS: Report Rejection Criteria
+
+**The report is REJECTED — do not deliver — if ANY of the following are missing or insufficient:**
+
+### Structural Fail Conditions
+
+| # | Condition | Requirement |
+|---|-----------|-------------|
+| F1 | **No thesis tracker content** | Report must include thesis pillars, evidence/counter-evidence, risk register with probability/severity/mitigants, KPI thresholds, kill criteria, catalyst calendar, and conviction. A report without a thesis tracker section is rejected. |
+| F2 | **No company revenue lines** | Every reported revenue stream must be named, described, and quantified (historical + projected). Generic "Revenue" line without stream breakdown is rejected. |
+| F3 | **No market + peer analysis** | Report must include TAM/sector overview and competitive analysis with 5-10 named peers, market positioning, and peer financial comparison. Missing peers or no market sizing is rejected. |
+| F4 | **No actuals + consensus** | Historical actuals and current sell-side consensus must be presented and compared to model estimates. Missing actuals or no consensus comparison is rejected. |
+| F5 | **No model drivers** | Projection assumptions must be explained with product-by-product, stream-by-stream detail. Generic growth rates without driver explanation are rejected. |
+| F6 | **No valuation** | DCF bridge, WACC build, sensitivity table, comps table with statistical summary, and price target derivation must ALL be present. Missing any of these is rejected. |
+| F7 | **No risks + catalysts + KPIs** | Risk register (8-12 risks with probability/severity/mitigants), catalyst calendar, and KPI tracking table must all be present. Missing any is rejected. |
+
+### Depth Fail Conditions
+
+| # | Condition | Requirement |
+|---|-----------|-------------|
+| F8 | **Too shallow (< 3,500 words)** | Initial coverage report.md must be at least 3,500 words. Below this threshold is rejected. |
+| F9 | **Placeholder text** | Any section containing "would include," "TBD," "to be completed," "see financial model for details" (without the actual details), or similar placeholder language is rejected. Every section must be written in full. |
+| F10 | **Disconnected numbers** | Any material number not traceable to `outputs.json`, a model extract, or a verifiable citation is a rejection. Do not hand-type target prices, multiples, or scenario values. |
+| F11 | **Missing mandatory charts** | All 4 mandatory charts (revenue by product, revenue by geography, DCF sensitivity, valuation football field) must be embedded. Missing any is rejected. |
+
+**If any fail condition is triggered, STOP. Do not deliver the report. Fix the deficiency before delivery.**

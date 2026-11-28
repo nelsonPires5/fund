@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Canonical actuals.json",
+  "type": "object",
+  "required": ["currency", "scale", "records"],
+  "properties": {
+    "currency": {"type": "string"},
+    "scale": {"enum": ["ones", "thousands", "millions", "billions"]},
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["period", "metric", "value", "source"],
+        "properties": {
+          "period": {"type": "string"},
+          "metric": {"type": "string"},
+          "segment": {"type": ["string", "null"]},
+          "value": {"type": ["number", "string", "boolean", "null"]},
+          "unit": {"type": "string"},
+          "currency": {"type": "string"},
+          "scale": {"type": "string"},
+          "source": {"type": "object"},
+          "status": {"enum": ["reported", "derived", "unavailable", "estimated"]},
+          "as_of": {"type": "string"}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

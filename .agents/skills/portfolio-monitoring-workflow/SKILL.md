@@ -11,6 +11,10 @@ Coordinate daily and periodic monitoring for a public-equity portfolio or watchl
 
 This workflow does not replace `equity-news-reaction`; it organizes when to use it and what to do after material events are found.
 
+## Read first
+
+- `../../references/contracts/model-data-contract.md` when monitoring triggers model/data updates.
+
 ## Skill Map
 
 | Situation | Use |
@@ -20,7 +24,7 @@ This workflow does not replace `equity-news-reaction`; it organizes when to use 
 | Upcoming earnings | `earnings-preview` |
 | Earnings release before call | `earnings-flash-reaction` |
 | Full post-earnings review | `earnings-analysis` |
-| Changed estimates or valuation | `model-update` |
+| Changed actuals, estimates, model config, or valuation | `model-data-prep` + `model-update` |
 | Thesis check | `thesis-tracker` |
 | Upcoming catalysts | `catalyst-calendar` |
 | New idea from monitoring | `idea-generation` |

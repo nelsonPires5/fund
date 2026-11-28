@@ -1,34 +1,76 @@
 ---
 name: initiating-coverage
-description: Create institutional-quality equity research initiation reports through a 5-task workflow. Tasks must be executed individually with verified prerequisites - (1) company research, (2) financial modeling, (3) valuation analysis, (4) chart generation, (5) final report assembly. This repo is model-first: model.xlsx and outputs.json precede charts, report.md, and optional decks. Tasks 3-5 have dependencies on earlier tasks.
+description: Create institutional-quality equity research initiation reports through a 6-task workflow. Tasks must be executed individually with verified prerequisites - (1) company and market research, (2) financial modeling, (3) valuation analysis, (4) chart generation, (5) final report assembly, (6) presentation logic / deck assembly plan. This repo is research-first and model-backed - driver discovery and thesis tracker precede model.xlsx; model.xlsx and outputs.json precede charts, report.md, and optional decks. Tasks 3-6 have dependencies on earlier tasks.
 ---
 
 # Initiating Coverage
 
-Create institutional-quality equity research initiation reports through a structured 5-task workflow. Each task must be executed separately with verified inputs.
+Create institutional-quality equity research initiation reports through a structured 6-task workflow. Each task must be executed separately with verified inputs.
+
+## Read first
+
+- `../../references/contracts/model-data-contract.md`
+- `../../references/style/workbook-style-guide.md`
+- `../../references/style/chart-style-guide.md`
+- `../../references/style/deck-design-system.md`
 
 ## Overview
 
 This skill produces comprehensive first-time coverage reports following institutional standards (JPMorgan, Goldman Sachs, Morgan Stanley format). Tasks are executed individually, each verifying prerequisites before proceeding.
 
+**This skill is for INITIAL COVERAGE ONLY.** Do not use it for thesis updates, model updates, or any update-mode workflow. Those routes go through model-update and thesis-tracker skills exclusively.
+
 **Default Font**: Times New Roman throughout Office documents (unless user specifies otherwise).
+
+### Non-Negotiable Depth Requirements
+
+Before any modeling begins, the analyst must achieve **deep understanding** of the company and its market:
+
+- **Full driver discovery**: identify every reported revenue stream, product/service inside each stream, cost-of-revenue breakdown, KPI, expense-line detail, pricing model, customer segment, and go-to-market motion from filings, earnings releases, presentations, Koyfin, and management commentary. This is required before modeling — no shortcuts.
+- **Actuals, estimates, and consensus**: pull historical actuals, current sell-side consensus, and estimate revision trends from Koyfin and company filings.
+- **News, filings, transcripts**: review recent 8-Ks, 10-Ks/10-Qs, earnings call transcripts, press releases, and material news for thesis-impacting developments.
+- **Peers and competitors**: complete competitive analysis with 5-10 peers, market positioning, and peer financial comparisons.
+- **Thesis tracker before model**: produce a thesis tracker with pillars, risks, catalysts, KPIs, evidence/counter-evidence, thresholds/kill criteria, and conviction BEFORE building the DCF/model. KPIs may be qualitative or outside the DCF if they explain model assumptions indirectly (for example, Copilot seats supporting M365 revenue growth), but the source and affected revenue stream/model driver must be clear.
+- **Canonical data before model**: before `model.xlsx`, run model data prep to create `actuals.json`, `consensus_estimates.json` when available, `model_config.json`, and `assumptions.json`. Raw Koyfin/filing exports are evidence, not the model-ready layer.
+- **Report after DCF/model**: report.md must not be drafted until model.xlsx, outputs.json, model extracts, and charts exist.
+- **Presentation after report**: Task 6 defines the presentation logic and slide-level narrative after report.md is complete; `html-presentation-author` or `pptx-author` then handles the technical build.
+
+### Deterministic Builder Gates (Non-Negotiable)
+
+| Gate | Rule |
+|---|---|
+| **Task 2 model.xlsx** | Must use `xlsx-author` builder or a run-specific copied builder script. No hand-building with generic `openpyxl`/`xlsxwriter`. Save builder under `<run>/data/scripts/model/>`. |
+| **Task 4 chart_specs** | Must create `chart_specs/*.json` via `chart-creation` BEFORE any static chart assets land in `<run>/assets/charts/>`. Every render traces to a spec. |
+| **Task 6 deck.html** | Must NOT generate `<run>/deck.html` unless the user explicitly requests a built presentation. If HTML is requested, use `html-presentation-author` default builder/template — do not hand-build HTML slides from memory. |
+| **Initial coverage deck** | Must plan for ≥30 slides with no hard maximum. Prefer focused slides over congested slides. |
+| **chart_specs everywhere** | Every chart in reports or deck plans must trace to a `chart_specs/*.json` from Task 4. |
 
 ## Repository Output Override
 
-In this investment research workspace, the default final artifacts are run-local files, not loose task folders. The repo is **model-first**: `model.xlsx` and `outputs.json` are the quantitative source of truth. `report.md` is generated only after both exist.
+In this investment research workspace, the default final artifacts are run-local files, not loose task folders. The workflow is **research-first, then model-backed**: deep company/market research and thesis tracker come before the DCF/model; `model.xlsx` and `outputs.json` then become the quantitative source of truth. `report.md` is generated only after both exist.
 
 ```text
 sectors/<sector>/companies/<ticker>/runs/<yyyy-mm-dd>-initial-coverage/
   data/raw/              # raw source captures; ignored by git
-  data/normalized/       # optional cleaned/model-ready data
-  data/scripts/          # model-build and validation scripts
+  data/normalized/       # canonical model-ready data
+    actuals.json
+    consensus_estimates.json
+    model_config.json
+    assumptions.json
+    model_extracts/
+    chart_data.json
+    chart_specs/
+  data/scripts/          # model-build, chart, and validation scripts
     model/               # scripts that build/populate model.xlsx
     validation/          # scripts that cross-check/audit the model
-  assets/charts/         # charts/images used in report and deck
+    charts/              # chart rendering scripts
+  assets/charts/         # final charts/images used in report and deck
   assets/screenshots/    # curated screenshots used in report and deck
   model.xlsx             # quantitative source of truth (Task 2 builds, Task 3 updates)
   outputs.json           # stable key-value model outputs (Task 2 builds, Task 3 updates)
   report.md              # detailed written analysis (Task 5; only after model.xlsx + outputs.json)
+  deck.spec.json          # optional presentation logic/source spec (Task 6)
+  deck.html              # optional HTML presentation artifact
   deck.pptx              # optional presentation artifact
 ```
 
@@ -46,7 +88,7 @@ When user requests:
 - "Create a coverage initiation report for [Company]"
 - "Write an initiation report for [Company]"
 - "Do the entire equity research process for [Company]"
-- "Complete all 5 tasks for [Company]"
+- "Complete all 6 tasks for [Company]"
 - Any request that implies running multiple tasks or the entire workflow
 
 **REQUIRED RESPONSE:**
@@ -54,27 +96,28 @@ When user requests:
 1. **Ask which specific task to perform:**
    ```
    I can help you create an equity research initiation report for [Company].
-   This involves 5 separate tasks that need to be completed individually:
+   This involves 6 separate tasks that need to be completed individually:
 
-   1. Company Research - Research business, management, industry
+   1. Company & Market Research - Research business, products, revenue streams, management, industry, peers, drivers, and thesis inputs
    2. Financial Modeling - Build projection model
    3. Valuation Analysis - DCF and comparable companies
-   4. Chart Generation - Create 25-35 charts
+   4. Chart Generation - Create reusable chart specs plus report-ready/deck-ready charts
    5. Report Assembly - Compile final report
+   6. Presentation Logic - Compile report/model/thesis into slide-level deck plan/spec
 
    Which task would you like to start with?
    ```
 
 2. **When user explicitly requests all tasks together:**
    ```
-   I understand you'd like to complete the entire initiation report pipeline.
+   I understand you'd like to complete the entire initial coverage pipeline.
    Currently, this skill supports executing one task at a time, which allows
    for better quality control and review at each stage.
 
    We're working on a seamless end-to-end workflow that will make this process
    more automated, but for now, we'll need to complete each task separately.
 
-   Would you like to start with Task 2 (Financial Modeling) so the workbook becomes the quantitative source of truth, or Task 1 (Company Research) if you only want to gather qualitative research first?
+   Would you like to start with Task 1 (Company & Market Research), which is required before modeling?
    ```
 
 3. **Never automatically assume which task to start** - always ask user to confirm.
@@ -89,7 +132,7 @@ When user requests:
 - ✅ Wait for user to explicitly request the next task
 - ❌ Never chain multiple tasks together automatically
 - ❌ Never assume user wants to proceed to next task
-- ❌ Never execute Tasks 3-5 without verifying required inputs exist
+- ❌ Never execute Tasks 3-6 without verifying required inputs exist
 
 ### ⚠️ Deliverables Policy: NO SHORTCUTS
 
@@ -107,10 +150,11 @@ Each task specifies exact deliverables. Do NOT create:
 
 **What TO deliver**:
 - ✅ Task 1: Research notes / document under the run folder or `data/normalized/` - **NOTHING ELSE**
-- ✅ Task 2: `<run>/model.xlsx`, `<run>/outputs.json`, model extracts, and saved model/validation scripts - **NOTHING ELSE**
-- ✅ Task 3: Updates to `<run>/model.xlsx`, `<run>/outputs.json`, valuation extracts, and optional `valuation_framework.md` - **NOTHING ELSE**
-- ✅ Task 4: Final used charts in `<run>/assets/charts/`, chart scripts in `<run>/data/scripts/charts/`, and chart index - **NOTHING ELSE**
+- ✅ Task 2: canonical model data (`actuals.json`, `consensus_estimates.json` when available, `model_config.json`, `assumptions.json`), `<run>/model.xlsx`, `<run>/outputs.json`, model extracts, and saved model/validation scripts - **NOTHING ELSE**
+- ✅ Task 3: Updates to canonical model data, `<run>/model.xlsx`, `<run>/outputs.json`, valuation extracts, and optional `valuation_framework.md` - **NOTHING ELSE**
+- ✅ Task 4: `chart_specs`, final used charts in `<run>/assets/charts/`, chart scripts in `<run>/data/scripts/charts/`, and chart index - **NOTHING ELSE**
 - ✅ Task 5: `<run>/report.md` by default (`.docx` only if explicitly requested) - **NOTHING ELSE**
+- ✅ Task 6: `<run>/deck.spec.json` or `<run>/presentation_outline.md` only; optional `deck.html`/`deck.pptx` only if user requested a built deck - **NOTHING ELSE**
 
 **If a deliverable is not listed above, DO NOT CREATE IT.**
 
@@ -122,11 +166,12 @@ Select which task to execute:
 
 | Task | Name | Prerequisites | Output |
 |------|------|--------------|--------|
-| **1** | Company Research | Company name/ticker | Research notes / document |
-| **2** | Financial Modeling | Financial data access | `<run>/model.xlsx` + `outputs.json` + extracts |
-| **3** | Valuation Analysis | Task 2 model and outputs | Model/outputs valuation update + optional `valuation_framework.md` |
-| **4** | Chart Generation | Tasks 1-3 + outputs/extracts | Final PNG/JPG charts in `assets/charts/` |
+| **1** | Company & Market Research | Company name/ticker | Research notes / document |
+| **2** | Financial Modeling | Task 1 research + thesis tracker + financial data access | Canonical JSONs + `<run>/model.xlsx` + `outputs.json` + extracts |
+| **3** | Valuation Analysis | Task 2 canonical data, model, and outputs | Canonical/model/outputs valuation update + optional `valuation_framework.md` |
+| **4** | Chart Generation | Tasks 1-3 + outputs/extracts | Chart specs + final PNG/SVG/HTML charts in `assets/charts/` |
 | **5** | Report Assembly | ALL previous tasks (1-4) | `<run>/report.md` by default |
+| **6** | Presentation Logic / Deck Assembly Plan | Task 5 report + model/outputs + thesis tracker + charts | `<run>/deck.spec.json` or `<run>/presentation_outline.md` |
 
 ---
 
@@ -149,10 +194,10 @@ Response: ❌ DO NOT start any task automatically
 
 **Pattern 3: User wants to do "all tasks" or "entire workflow"**
 ```
-User: "I want to complete all 5 tasks for Tesla"
+User: "I want to complete all 6 tasks for Tesla"
 Response: ❌ DO NOT chain tasks together
          ✅ Explain one-at-a-time limitation (see template above)
-         ✅ Ask if they want to start with Task 2 (model-first default) or Task 1 (research first)
+         ✅ Ask if they want to start with Task 1 (research + thesis tracker), which is required before modeling
 ```
 
 ### Correct Usage Examples
@@ -164,13 +209,14 @@ Response: ❌ DO NOT chain tasks together
 "Run Task 3 for Tesla using the initiating-coverage skill"
 ```
 
-**Completing full report (requires 5 separate requests):**
+**Completing full coverage including a deck plan (requires 6 separate requests):**
 ```
 Request 1: "Do Task 1 for Tesla" → Complete → Deliver outputs
 Request 2: "Do Task 2 for Tesla" → Complete → Deliver outputs
 Request 3: "Do Task 3 for Tesla" → Complete → Deliver outputs
 Request 4: "Do Task 4 for Tesla" → Complete → Deliver outputs
 Request 5: "Do Task 5 for Tesla" → Complete → Deliver outputs
+Request 6: "Do Task 6 for Tesla" → Complete → Deliver deck logic/spec; build HTML/PPTX only if requested
 ```
 
 ### Task Execution Order
@@ -180,22 +226,28 @@ For a complete initiation report, tasks must be executed in separate user reques
 ```
 Request 1: Task 1 - Company Research (independent)
            ↓ [User reviews outputs and requests next task]
-Request 2: Task 2 - Financial Modeling (independent)
+           ↓ **THESIS TRACKER MUST BE BUILT HERE — pillars, risks, catalysts, KPIs,
+           ↓  evidence/counter-evidence, thresholds/kill criteria — BEFORE any modeling**
+Request 2: Task 2 - Financial Modeling (requires thesis tracker from Task 1)
            ↓ [User reviews outputs and requests next task]
 Request 3: Task 3 - Valuation Analysis (requires Task 2 output)
            ↓ [User reviews outputs and requests next task]
 Request 4: Task 4 - Chart Generation (requires Tasks 2 & 3 outputs)
            ↓ [User reviews outputs and requests next task]
-Request 5: Task 5 - Report Assembly (requires ALL previous task outputs)
+Request 5: Task 5 - Report Assembly (requires ALL previous task outputs — report.md comes AFTER model)
+           ↓ [User reviews outputs and requests next task]
+Request 6: Task 6 - Presentation Logic / Deck Assembly Plan (requires report.md + model/outputs + thesis tracker + charts)
+           ↓
+           **Technical deck build (deck.html or deck.pptx) comes LAST, after Task 6**
 ```
 
-**Note**: Tasks 1 and 2 can be run in any order. Tasks 3-5 have strict dependencies and must verify inputs before proceeding.
+**Note**: Task 1 (research + thesis tracker) must be completed before Task 2 (modeling). Tasks 3-6 have strict dependencies and must verify inputs before proceeding. The report is written after the model, and the presentation logic/build after the report — do not reverse this order.
 
 ---
 
 ## Task 1: Company Research
 
-**Purpose**: Research company's business, management, competitive position, industry, and risks.
+**Purpose**: Research the company's business, products, revenue streams, management, competitive position, industry, risks, and all qualitative/quantitative drivers needed before modeling.
 
 **Prerequisites**: ✅ None (fully independent)
 - Company name or ticker symbol
@@ -203,12 +255,17 @@ Request 5: Task 5 - Report Assembly (requires ALL previous task outputs)
 **Process**:
 1. Verify company name/ticker provided
 2. Load detailed instructions from references/task1-company-research.md
-3. Execute qualitative research workflow
+3. Execute qualitative research workflow — must include:
+   - Pull **actuals, estimates, and consensus** from Koyfin (financial statements, estimate trends, price targets)
+   - Pull **news, filings, and transcripts** from Koyfin and company IR/SEC
+   - Full **driver discovery**: identify every reported revenue stream, products/services inside each stream, KPI, pricing mechanism, customer segment, gross margin/cost-of-revenue line, and expense driver from filings, releases, and presentations
+   - **Peer/competitor financials** for 5-10 competitors
+   - Map each product/service to: revenue stream → KPI/qualitative signal → model driver or thesis pillar
 4. Deliver research document
 
 **Output**: Company Research Document (6,000-8,000 words) or run-local research section inputs for `report.md`
 - Company overview & history
-- Business model mechanics and revenue streams
+- Business model mechanics, products/services, and revenue streams
 - Management bios (300-400 words × 3-4 execs)
 - Products & services analysis
 - Customer segments and go-to-market model
@@ -216,6 +273,9 @@ Request 5: Task 5 - Report Assembly (requires ALL previous task outputs)
 - Competitive analysis (5-10 competitors)
 - TAM sizing and market growth drivers
 - Risk assessment (8-12 risks)
+- Actuals/estimates/consensus summary
+- News, filings, and transcript summary
+- Full driver discovery register (product/service → revenue stream → pricing/customer → KPI/qualitative signal → cost/expense line → model driver)
 
 **File name**: `[Company]_Research_Document_[Date].md`
 
@@ -238,11 +298,11 @@ Request 5: Task 5 - Report Assembly (requires ALL previous task outputs)
 **Purpose**: Extract historical financials and build comprehensive Excel financial model with projections and scenarios.
 
 **Prerequisites**: ⚠️ Verify before starting
+- **Required**: Task 1 company/market research and thesis tracker complete
 - **Required**: Access to company financial data
   - For public companies: Latest 10-K from SEC EDGAR
   - For private companies: Financial statements or available estimates
   - OR: Pre-extracted historical financials provided by user
-- **Optional**: Company research (Task 1) for business context
 
 **Input Verification**:
 ```
@@ -256,22 +316,28 @@ Option B: User provided pre-extracted financials
 - [ ] Historical financials file received?
 - [ ] Contains income statement, cash flow, balance sheet (3-5 years)?
 
-Optional:
-- [ ] Company research (Task 1) complete for context?
+Required before modeling:
+- [ ] Task 1 company/market research complete?
+- [ ] Thesis tracker complete?
+- [ ] Product/service → revenue stream → KPI/qualitative signal → model driver map complete?
 ```
 
 **Process**:
 1. Verify access to financial data
-2. Load detailed instructions from references/task2-financial-modeling.md
-3. **Step 1**: Extract historical financials (if needed)
-4. **Step 2**: Discover company-specific reported drivers/KPIs from filings, earnings releases, presentations, and guidance
-5. **Step 3+**: Build quarterly projection model with repo-standard tabs
-6. Deliver Excel model
+2. **CRITICAL**: Confirm thesis tracker exists (pillars, risks, catalysts, KPIs, thresholds, kill criteria) before starting the model. The model must reflect the thesis.
+3. Load detailed instructions from references/task2-financial-modeling.md plus the canonical model data contract.
+4. **Step 1**: Extract historical financials (if needed) and preserve raw/source-normalized evidence.
+5. **Step 2**: Discover company-specific reported drivers/KPIs from filings, earnings releases, presentations, and guidance.
+6. **Step 3**: Use `model-data-prep` logic to create `actuals.json`, `consensus_estimates.json` when available, `model_config.json`, and `assumptions.json`.
+7. **Step 4+**: Build quarterly projection model with repo-standard tabs from canonical JSONs.
+   - **⛔ HARD GATE: Must use `xlsx-author` builder or a run-specific copied builder script to create `<run>/model.xlsx`.** Do NOT hand-build the workbook by calling `openpyxl`, `xlsxwriter`, or any generic Excel library directly — the `xlsx-author` conventions handle tab structure, styles, formula hygiene, and repo-standard layout. The same builder script must be saved under `<run>/data/scripts/model/>` so every model is reproducible and auditable.
+8. Deliver Excel model and extracted outputs.
 
 **Output**: Run-local quantitative artifacts in `<run>/`:
+- **Canonical data files** under `<run>/data/normalized/`: `actuals.json`, `consensus_estimates.json` when available, `model_config.json`, and `assumptions.json`. These define metric types, segments, actuals, forecast methods, and driver assumptions.
 - **`<run>/model.xlsx`** — canonical single-company financial model with repo-standard tabs:
   1. **Summary** — recommendation, current price, target price, upside/downside, 1-year return, 3-year return/IRR, exit-multiple scenarios, key metrics, trends, and valuation bridge
-  2. **Drivers & Assumptions** — single source of truth, quarterly and line-item specific. Common assumptions as numbers (tax rate, capex, D&A, SBC, diluted shares, WACC, terminal g, risk-free rate, ERP, beta, cost of debt). Diluted shares / share count must be formatted as a number, never as a percentage. Revenue streams and cost of revenue/gross margin per stream discovered from filings/releases/presentations/Koyfin. Expense line assumptions per quarter. Bear/Base/Bull scenario columns. Per-cell rationale in cell comments. **Only sheet the user edits.**
+  2. **Drivers & Assumptions** — single source of truth, quarterly and line-item specific. Common assumptions as numbers or rates according to the metric registry (tax rate, capex intensity or capex dollars when justified, D&A, SBC, diluted shares, WACC, terminal g, risk-free rate, ERP, beta, cost of debt). Diluted shares / share count must be formatted as a number, never as a percentage. Revenue streams and cost of revenue/gross margin per stream discovered from filings/releases/presentations/Koyfin. Expense and CapEx assumptions per quarter. Bear/Base/Bull scenario columns. Per-cell rationale in cell comments. **Only sheet the user edits.**
   3. **Model - Bear**, **Model - Base**, **Model - Bull** — three separate quarterly integrated operating model sheets, all from same template and read-only from `Drivers & Assumptions`. Full line-item detail: revenue by each reported stream, total revenue, QoQ/YoY for every material line, cost of revenue by stream, gross profit/gross margin by stream, expense breakdown, EBITDA/EBIT/NI/EPS/FCF and margins. P&L, balance sheet, cash flow, and FCF bridge per sheet.
   4. **DCF** — Intrinsic valuation model referencing `Model - Bear`, `Model - Base`, `Model - Bull`; computes Bear/Base/Bull price targets without duplicating the full operating model
   5. **Scenarios** - Bull/base/bear, 1-year return, 3-year return/IRR, and exit-multiple return framework
@@ -289,9 +355,9 @@ Optional:
 **⚠️ DO NOT TAKE SHORTCUTS:**
 - ✅ If extracting financials: Extract ALL line items from 3 financial statements (3-5 years)
 - ✅ Build ALL repo-standard projection/model tabs completely with full detail
-- ✅ Discover reported company-specific drivers/KPIs before modeling and reflect them in `Drivers & Assumptions`
-- ✅ Discover reported revenue streams, KPIs, cost of revenue breakdowns, and expense line details from filings, earnings releases, presentations, and Koyfin before building model assumptions
-- ✅ Create detailed quarterly driver model using company-specific revenue/cost lines where reported; break out each revenue stream and cost stream
+- ✅ Discover reported company-specific drivers/KPIs before modeling and reflect them first in `model_config.json` / `assumptions.json`, then in `Drivers & Assumptions`
+- ✅ Discover reported revenue streams, KPIs, cost of revenue breakdowns, expense line details, and CapEx/investment drivers from filings, earnings releases, presentations, and Koyfin before building model assumptions
+- ✅ Create detailed quarterly driver model using company-specific revenue/cost/CapEx lines where reported; forecast revenue/cost/capex from growth, margin, intensity, or operating drivers rather than hardcoded final forecast dollars
 - ✅ Build three complete quarterly model sheets (`Model - Bear`, `Model - Base`, `Model - Bull`) covering P&L, balance sheet, cash flow, and FCF; all from same template, read-only from `Drivers & Assumptions`; full line-item detail with QoQ/YoY
 - ✅ Complete ALL three scenarios (Bull/Base/Bear) with different parameters in `Drivers & Assumptions`
 - ✅ Format Diluted Shares / Shares Outstanding as numeric shares or shares in millions, not percentages; validate EPS/DCF references use the numeric share count
@@ -303,6 +369,7 @@ Optional:
 - ❌ Do not skip historical financials extraction if needed
 
 **Verification before proceeding to Task 3**:
+- [ ] Canonical data files exist and are internally consistent: `actuals.json`, `model_config.json`, `assumptions.json`, and `consensus_estimates.json` when available
 - [ ] `<run>/model.xlsx` created and opens cleanly
 - [ ] Model has repo-standard tabs (Summary, Drivers & Assumptions, Model - Bear, Model - Base, Model - Bull, DCF, Scenarios, Sensitivity, Checks; optional QTracker/MarketData/Ownership only when needed)
 - [ ] `recalc.py` recalculated the workbook with LibreOffice headless (or native Excel calculation in live Excel), scanned recalculated values, and passed before `validate_model.py`; `validate_model.py` passed before outputs generation
@@ -398,7 +465,7 @@ Required from model:
 
 ## Task 4: Chart Generation
 
-**Purpose**: Generate 25-35 professional financial charts for the report.
+**Purpose**: Generate reusable chart specs plus professional financial charts for the report and deck.
 
 **Prerequisites**: ⚠️ Verify before starting
 - **Required**: Company research from Task 1
@@ -466,13 +533,14 @@ Required from External Sources:
 ```
 
 **Process**:
-1. Verify `<run>/model.xlsx`, `<run>/outputs.json`, and `<run>/data/normalized/model_extracts/` are accessible
-2. Load detailed instructions from references/task4-chart-generation.md
-3. Execute chart generation workflow using focused scripts under `<run>/data/scripts/charts/`
-4. Save only final, used visuals to `<run>/assets/charts/`; keep exploratory/unused outputs in `<run>/data/intermediate/`
-5. Deliver the chart folder and chart index; package a zip only if explicitly requested
+1. Verify `<run>/model.xlsx`, `<run>/outputs.json`, `<run>/data/normalized/model_extracts/`, and canonical JSONs are accessible.
+2. Load detailed instructions from references/task4-chart-generation.md and the shared chart style guide.
+3. **⛔ HARD GATE: Must create `chart_specs/*.json` via `chart-creation` BEFORE rendering any static chart assets to `<run>/assets/charts/>`.** Every rendered chart file must trace to a chart spec JSON, which in turn traces to `outputs.json`, model extracts, canonical JSONs, or a cited source. The `chart-creation` renderer reads specs and produces assets deterministically — do not hand-code chart images from memory.
+4. Execute chart generation workflow using focused scripts under `<run>/data/scripts/charts/`.
+5. Save only final, used visuals to `<run>/assets/charts/`; keep exploratory/unused outputs in `<run>/data/intermediate/`.
+6. Deliver chart specs, chart folder, and chart index; package a zip only if explicitly requested.
 
-**Output**: 25-35 Professional Chart Files (PNG/JPG, 300 DPI) stored under `<run>/assets/charts/`, with generation scripts under `<run>/data/scripts/charts/`
+**Output**: 25-35 professional chart specs plus rendered chart files (PNG/SVG/HTML as appropriate; PNG at 300 DPI for report images) stored under `<run>/data/normalized/chart_specs/` and `<run>/assets/charts/`, with generation scripts under `<run>/data/scripts/charts/`
 
 **4 MANDATORY Charts** (must be present) ⭐:
 - chart_03: Revenue by product (stacked area)
@@ -491,11 +559,11 @@ Required from External Sources:
 **10 OPTIONAL Charts** (for 26-35 range):
 - charts 19-27, 35 (customer acquisition, unit economics, product roadmap, etc.)
 
-**IMPORTANT**: Task 5 embeds ALL charts created (25-35) for visual density (1 chart per 200-300 words).
+**IMPORTANT**: Task 5 embeds useful final charts for visual density, but chart specs should avoid duplicate messages. If two visuals say the same thing, combine, improve, or reserve one for appendix/deck rather than forcing redundancy.
 
-**File naming**: `chart_01_description.png`, `chart_02_description.png`, etc.
+**File naming**: `chart_01_description.json` for specs and `chart_01_description.png` / `.svg` / `.html` for renders.
 
-**Deliverable**: `<run>/assets/charts/` containing all 25-35 final chart files + `chart_index.md`; chart scripts saved under `<run>/data/scripts/charts/` (and, if explicitly requested, `[Company]_Charts_[Date].zip`).
+**Deliverable**: `<run>/data/normalized/chart_specs/`, `<run>/assets/charts/` containing all final chart files + `chart_index.md`; chart scripts saved under `<run>/data/scripts/charts/` (and, if explicitly requested, `[Company]_Charts_[Date].zip`).
 
 **⚠️ DELIVER ONLY THESE CHART ARTIFACTS. NO completion summaries, no extra documents.**
 
@@ -507,8 +575,9 @@ Required from External Sources:
   - chart_28: DCF sensitivity (heatmap) ⭐
   - chart_32: Valuation football field ⭐
 - ✅ Optional: Add 1-10 more charts to reach 26-35 total for greater visual density
-- ✅ Generate professional-quality charts at 300 DPI (not low-res placeholders)
-- ✅ Create unique, well-formatted charts for each visualization
+- ✅ Generate professional-quality charts at 300 DPI for report PNGs (not low-res placeholders) and reusable SVG/HTML when useful for deck-native rendering
+- ✅ Create unique, well-formatted charts for each visualization; no overlapping titles/subtitles/legends/sources
+- ✅ Put legends outside plot areas by default, use clear data labels, mark Actual vs Estimate, and include source/path footers
 - ✅ Create a chart index; package charts in a zip only if explicitly requested
 - ❌ Do not create only 10-15 charts (minimum is 25)
 - ❌ Do not skip any of the 4 mandatory charts
@@ -626,7 +695,7 @@ IF ANY VERIFICATION FAILS: Stop and complete missing task first.
 - ✅ **Hit ALL minimum requirements** - for `report.md`, 3,500-6,000+ words minimum with model-backed tables/charts; for DOCX if requested, 30+ pages / 10,000+ words
 - ✅ **Be thorough on projection assumptions** - 2,000-3,000 words with product-by-product detail
 - ✅ **Be comprehensive on scenarios** - 1,500-2,000 words with specific Bull/Base/Bear parameters
-- ✅ **Insert ALL charts from Task 4** - Not just a few, ALL 25-35 charts throughout
+- ✅ **Use Task 4 visuals comprehensively** - Include the useful final charts throughout, but do not force redundant charts with duplicate messages; move extra detail to appendix if needed
 - ✅ **Create ALL tables from Task 2/3** - Extract every financial table, don't skip any
 - ✅ **Use Task 1 content verbatim** - Copy/paste full Company 101 sections (6-8K words)
 - ✅ **Professional quality only** - This must be indistinguishable from JPMorgan/Goldman Sachs research
@@ -650,9 +719,10 @@ IF ANY VERIFICATION FAILS: Stop and complete missing task first.
 
 **Structure**:
 - Investment Summary / INITIATING COVERAGE header
-- Investment thesis & risks
-- Company 101
-- Financial analysis & projections
+- Company 101 and product/revenue-stream education
+- Market/TAM and competitive landscape
+- Financial analysis, expense structure, and projections
+- Thesis tracker and KPI framework
 - Valuation analysis
 - Catalysts, risks, and appendices
 
@@ -664,8 +734,46 @@ IF ANY VERIFICATION FAILS: Stop and complete missing task first.
 - [ ] `report.md` is detailed enough for initial coverage (target 3,500-6,000+ words) or DOCX is 30-50 pages if requested
 - [ ] Charts/images are referenced from `<run>/assets/`
 - [ ] Tables included for financials, valuation, peers, scenarios, and thesis tracking
-- [ ] Company, market, industry, business model, and competitors are covered in depth
+- [ ] Company, market, industry, business model, products/revenue streams, expenses, and competitors are covered in depth
 - [ ] Numbers match financial model exactly
+
+---
+
+## Task 6: Presentation Logic / Deck Assembly Plan
+
+**Purpose**: Convert the completed initial coverage report, model, thesis tracker, charts, and source data into an institutional slide-by-slide presentation plan. This task owns the **investment narrative and slide order**. The `html-presentation-author` or `pptx-author` skill owns only the technical build.
+
+**Prerequisites**: ⚠️ Verify before starting
+- **Required**: Task 5 `report.md` complete
+- **Required**: `<run>/model.xlsx`, `<run>/outputs.json`, and model extracts complete
+- **Required**: Thesis tracker complete
+- **Required**: Task 4 chart inventory, chart specs, and chart assets complete
+
+**Process**:
+1. Load detailed instructions from `references/task6-presentation-logic.md`.
+2. Read `report.md`, thesis tracker, `outputs.json`, model extracts, chart specs/index/assets, and key Task 1 research artifacts.
+3. Create a slide-by-slide deck plan/spec with each slide's:
+   - title as takeaway;
+   - purpose and key message;
+   - source data and output keys;
+   - chart/table/diagram required;
+   - qualitative KPI references where relevant;
+   - notes on whether the chart should be HTML-native or a report/static image.
+4. Preserve the correct initial-coverage narrative order: company/product understanding first, then market/competition, then financials/expenses/drivers, then thesis tracker, valuation, risks/catalysts.
+5. **⛔ HARD GATE: Must use `html-presentation-author` default builder and template for HTML deck builds. Do NOT generate `<run>/deck.html` unless the user explicitly requests a built presentation.** If a built deck is requested, hand the Task 6 spec/outline to `html-presentation-author`; do not hand-build HTML slide markup from memory. The builder owns standalone slide rendering, navigation, CSS, light/dark mode, and native chart embedding from `chart_specs`.
+
+**Output**:
+- Preferred: `<run>/deck.spec.json` as structured source for the deck
+- Alternative: `<run>/presentation_outline.md` if a structured spec is not appropriate
+- **⛔ `<run>/deck.html` or `<run>/deck.pptx` MUST NOT be created unless the user explicitly requested a built presentation.** Task 6 produces the logic/spec only; builder skills produce the artifact.
+
+**Initial Coverage Deck Content Standard**:
+- Target **at least ~30 slides** for full initial coverage unless user requests a shorter IC memo. There is no hard maximum; complex multi-segment companies may require 60, 80, or 120+ focused slides. Prefer more focused slides over congested slides.
+- Must include company/product education, products inside each revenue stream, revenue-line economics, expense structure, segment margins, CapEx/FCF, TAM/industry, competitors/peers, actuals/consensus, model drivers, thesis tracker, valuation, risks, catalysts, and final decision.
+- Deck plan must flag overcrowded slides for splitting, avoid multiple small images with unrelated messages, and prefer HTML-native charts sourced from chart specs.
+- Qualitative KPIs not in the DCF are allowed if sourced and tied to a revenue stream, model assumption, or thesis pillar.
+
+**⚠️ DELIVER ONLY THE PRESENTATION LOGIC/SPEC UNLESS A BUILT DECK IS EXPLICITLY REQUESTED.**
 
 ---
 
@@ -684,13 +792,15 @@ Each task has strict prerequisites. Running a task without required inputs will:
 
 **Task 1**: ✅ No verification needed (independent)
 
-**Task 2**: Check historical financials available
+**Task 2**: Check Task 1 research, thesis tracker, driver map, and historical financials available
 
 **Task 3**: Check financial model exists and is accessible
 
 **Task 4**: Check both model (Task 2) AND valuation (Task 3) exist
 
 **Task 5**: Check ALL previous tasks complete (1, 2, 3, 4)
+
+**Task 6**: Check Task 5 report, model/outputs, thesis tracker, and chart inventory/assets complete
 
 ### What to Do if Verification Fails
 
@@ -724,7 +834,8 @@ To proceed:
 2. Complete Task 2: Financial Modeling
 3. Complete Task 3: Valuation Analysis
 4. Complete Task 4: Chart Generation
-5. Then return to Task 5
+5. Complete Task 5: Report Assembly
+6. Then return to Task 6 if a presentation plan/deck is needed
 
 Would you like to start with Task 1 first?"
 ```
@@ -743,6 +854,7 @@ Detailed instructions for each task are in separate reference files to keep this
 - **references/task5-report-assembly.md** - Report writing workflow
   - Also see: assets/report-template.md for report structure
   - Also see: assets/quality-checklist.md for quality checks
+- **references/task6-presentation-logic.md** - Presentation narrative, slide order, and deck-spec planning workflow
 
 **When to load reference files**: Load ONLY the reference file associated with the specific task being performed. These files are very large - do not load multiple reference files at once. Read the appropriate task reference file at the start of the task for detailed step-by-step instructions.
 
@@ -766,11 +878,11 @@ All outputs meet institutional standards from leading investment banks (JPMorgan
 ### Task Independence
 
 - **Task 1** can run anytime (no dependencies)
-- **Task 2** can run anytime (just needs historical data)
-- **Tasks 1 & 2** can run in parallel
+- **Task 2** requires Task 1 research + thesis tracker and historical financial data
 - **Task 3** requires Task 2
 - **Task 4** requires Tasks 2 & 3
 - **Task 5** requires Tasks 1, 2, 3, & 4
+- **Task 6** requires Task 5 plus model/outputs, thesis tracker, and charts/assets
 
 ### Session Management
 
@@ -790,7 +902,13 @@ Recommended structure during workflow:
 ├── data/
 │   ├── raw/
 │   ├── normalized/
-│   │   └── model_extracts/
+│   │   ├── actuals.json
+│   │   ├── consensus_estimates.json
+│   │   ├── model_config.json
+│   │   ├── assumptions.json
+│   │   ├── model_extracts/
+│   │   ├── chart_data.json
+│   │   └── chart_specs/
 │   ├── scripts/
 │   │   ├── model/
 │   │   ├── charts/
@@ -805,6 +923,8 @@ Recommended structure during workflow:
 ├── outputs.json
 ├── valuation_framework.md        # optional support note
 ├── report.md
+├── deck.spec.json                # Task 6 presentation logic/spec, optional
+├── deck.html                     # optional if requested
 └── deck.pptx                     # optional if requested
 ```
 
@@ -823,7 +943,7 @@ This skill does **NOT** support running all tasks automatically in sequence. Eac
 ## Success Criteria
 
 A successful initiation report workflow should:
-1. Complete model-first phases: model/outputs before charts, charts before report
+1. Complete research-first, model-backed phases: research + thesis tracker before model; model/outputs before charts; charts before report; presentation logic after report
 2. Pass all input verifications
 3. Meet all quality standards
 4. Produce all required deliverables

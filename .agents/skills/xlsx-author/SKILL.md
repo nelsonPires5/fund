@@ -7,6 +7,12 @@ description: Produce a .xlsx file on disk (headless) instead of driving a live E
 
 Use this skill when running **headless** (managed-agent / CMA mode) and you need to deliver an Excel workbook as a **file artifact** rather than editing a live workbook via `mcp__office__excel_*`.
 
+## Read first
+
+- `references/model_workbook_conventions.md`
+- `../../references/contracts/model-data-contract.md`
+- `../../references/style/workbook-style-guide.md`
+
 ## Output contract
 
 - For company/run workspaces, write to `<run>/model.xlsx`. For standalone non-run tasks only, write to `./out/<name>.xlsx`. Create parent directories if they don't exist.
@@ -17,22 +23,30 @@ Use this skill when running **headless** (managed-agent / CMA mode) and you need
 
 ## How to build the workbook
 
-Write a short Python script and run it with Bash. Use `openpyxl`:
+For company/run workspaces, prefer the canonical contract pipeline over ad hoc scripts:
 
-```python
-from openpyxl import Workbook
-from openpyxl.styles import Font, PatternFill
-
-wb = Workbook()
-ws = wb.active; ws.title = "Drivers & Assumptions"
-ws["B2"] = "Revenue"; ws["C2"] = 1_250_000_000
-ws["B3"] = "Growth"; ws["C3"] = 0.10
-ws["C2"].font = Font(color="0066CC")               # bright blue = editable input
-ws["C3"].font = Font(color="0066CC")               # bright blue = editable input
-calc = wb.create_sheet("Model")
-calc["C5"] = "='Drivers & Assumptions'!C2*(1+'Drivers & Assumptions'!C3)"  # dark blue = formula output
-wb.save("./out/model.xlsx")
+```text
+actuals.json + model_config.json + assumptions.json
+        ↓
+model_workbook_builder.py
+        ↓
+model.xlsx with formulas
+        ↓
+LibreOffice/Excel recalc
+        ↓
+extract_outputs.py
+        ↓
+outputs.json + data/normalized/model_extracts/
 ```
+
+Use the bundled reference scripts when they fit, or copy/adapt them into `<run>/data/scripts/model/` and `<run>/data/scripts/validation/` for auditability:
+
+```bash
+python .agents/skills/xlsx-author/scripts/model_workbook_builder.py --run <run> --output <run>/model.xlsx
+python .agents/skills/xlsx-author/scripts/extract_outputs.py --run <run> --workbook <run>/model.xlsx
+```
+
+Do not copy/edit a binary workbook template per run. Edit canonical JSON inputs and builder logic instead.
 
 ## Conventions
 
@@ -71,7 +85,8 @@ wb.save("./out/model.xlsx")
      - **Revenue streams** (discovered from filings/releases): one row per stream per quarter, with Bear/Base/Bull growth rates or driver values (volume, ASP, ARR, churn, take rate, ticket, occupancy, utilization, tariff, commodity price, etc.). Total revenue is a formula sum of streams.
      - **Cost of revenue / gross margin per stream** (where disclosed): per-stream dollar costs or margin rates per quarter, with Bear/Base/Bull values.
      - **Expense line assumptions**: S&M, R&D, G&A (and sector equivalents) per quarter, either as dollar amounts or percentages of revenue, with Bear/Base/Bull values.
-     - **Common items** (as numbers, not percentages unless the item is inherently a rate): tax rate (%), capex ($), D&A ($ or %), SBC ($), diluted share count (shares in millions), WACC (%), terminal g (%), risk-free rate, ERP, beta, cost of debt, FX, CPI, inflation, commodity decks.
+     - **CapEx assumptions**: CapEx dollars or capex intensity, with growth/maintenance or AI/data-center splits when material.
+     - **Common items** (as numbers, not percentages unless the item is inherently a rate): tax rate (%), D&A ($ or %), SBC ($), diluted share count (shares in millions), WACC (%), terminal g (%), risk-free rate, ERP, beta, cost of debt, FX, CPI, inflation, commodity decks.
      Each row shows Bear/Base/Bull scenario values, source/reference, model cell(s) driven, and last-updated date. Per-cell assumption rationale goes in Excel cell comments on the individual quarterly scenario assumption cell — not in wide note columns. High-level rationale columns are optional only for overview.
   3. **Model - Bear**, **Model - Base**, **Model - Bull** — three separate scenario model sheets, all generated from the same template and **all read-only from `Drivers & Assumptions`**. User never edits model sheets directly; only `Drivers & Assumptions` is editable. Each sheet is a full quarterly integrated operating model covering the same row layout:
      - **Full line-item detail, not summaries**: revenue by each reported stream, total revenue (formula sum), QoQ/YoY growth for every material line, cost of revenue by stream, gross profit / gross margin by stream, expense breakdown (S&M, R&D, G&A or sector equivalents), EBITDA, D&A, EBIT, interest, tax, net income, EPS, and FCF. All margins and growth rates are visible inline.
@@ -85,7 +100,7 @@ wb.save("./out/model.xlsx")
 
 - **Optional tabs, only when needed:**
   - **QTracker** — quarterly actuals, consensus vs actuals, guidance vs actuals, and KPI tracking for earnings updates or covered-company maintenance. Can serve as an audit/reconciliation sheet alongside the model sheets.
-  - **driver_map.json** — optional flexible intermediate schema mapping discovered revenue/cost streams to model rows. Not a rigid template; the model generator expands rows based on discovered streams. Do not create a separate skill for this; it lives as a run artifact.
+  - **driver_map.json** — optional flexible intermediate schema mapping discovered revenue/cost streams to model rows. Prefer encoding durable model architecture in `model_config.json`; use `driver_map.json` only as a temporary/run-specific support artifact when useful.
   - **MarketData** — minimal market inputs: current price, shares, market cap, beta, risk-free rate, net debt, company-only historical price/multiple history. No peer table.
   - **Ownership** — shareholder register, float, insider/management ownership, and selected governance reference data. Narrative governance analysis belongs in `report.md`.
 

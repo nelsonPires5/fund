@@ -7,6 +7,11 @@ description: Create or update static Univer spreadsheet workbooks for investment
 
 Use this skill when a task needs an interactive spreadsheet/model artifact **and the user explicitly requests a Univer workbook**. By default, `model.xlsx` (via xlsx-author) is the primary quantitative artifact; Univer workbooks are optional/secondary unless the user asks for them.
 
+## Read first
+
+- `../../references/contracts/model-data-contract.md`
+- `../../references/style/workbook-style-guide.md`
+
 ## Output contract
 
 Write artifacts inside the active company run folder:
@@ -22,7 +27,7 @@ outputs.json         # stable named model outputs for reports/decks
 
 ## Workflow
 
-Before building a Univer view for a model-backed run, prefer sourcing tables from `<run>/data/normalized/model_extracts/` and named values from `<run>/outputs.json` so the Univer artifact stays aligned with `model.xlsx`.
+Before building a Univer view for a model-backed run, source tables from `<run>/data/normalized/model_extracts/`, canonical JSONs, and named values from `<run>/outputs.json` so the Univer artifact stays aligned with `model.xlsx`. Do not make Univer the primary quantitative source of truth unless the user explicitly requests it.
 
 1. Create or update `workbook.spec.json`.
 2. Run:

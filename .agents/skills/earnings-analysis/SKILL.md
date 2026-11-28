@@ -7,6 +7,12 @@ description: Create professional equity research earnings update reports (8-12 p
 
 Create professional **EARNINGS UPDATE REPORTS** analyzing quarterly results for companies already under coverage, following institutional standards (JPMorgan, Goldman Sachs, Morgan Stanley format).
 
+## Read first
+
+- `../../references/contracts/model-data-contract.md` when model numbers are updated or cited
+- `../../references/style/chart-style-guide.md` for earnings charts
+- `../../references/style/workbook-style-guide.md` when `model.xlsx` is updated
+
 **Key Characteristics:**
 - **Length**: 8-12 pages
 - **Word Count**: 3,000-5,000 words
@@ -109,7 +115,7 @@ Earnings Materials (Q3 2024):
 - Update forward estimates based on results
 - Show old vs. new estimates clearly
 - Explain what changed and why
-- If the earnings update changes the model, rerun workbook validations before publishing: `recalc.py`, `validate_model.py`, `validate_outputs.py`, and `validate_artifacts.py` for the final report/deck when applicable.
+- If the earnings update changes the model, update canonical `actuals.json` / `assumptions.json` / `model_config.json` first, rebuild or update `model.xlsx`, then rerun workbook validations before publishing: `recalc.py`, `validate_model.py`, `validate_outputs.py`, and `validate_artifacts.py` for the final report/deck when applicable.
 - Do not publish a rating/price-target combination that contradicts model outputs (for example, Buy with material base-case downside or Sell with material base-case upside) unless the report explicitly documents the override rationale.
 
 ## High-Level Workflow
@@ -141,13 +147,13 @@ The earnings update process follows 5 phases:
 - Beat/miss analysis for each key metric, **broken down by revenue stream, cost stream, and expense line** — not just top-line totals
 - Segment/geographic/product breakdown
 - Margin and guidance analysis
-- **Update `Drivers & Assumptions` before writing the note**: revise the quarterly, line-item-specific assumptions (revenue streams, cost of revenue per stream, expense lines) in Bear/Base/Bull columns based on new actuals and guidance
-- Update financial model and estimates (model sheets read from `Drivers & Assumptions` automatically)
+- **Update canonical data before writing the note**: new actuals in `actuals.json`; revised quarterly, line-item-specific assumptions in `assumptions.json`; new segments/metrics/forecast methods in `model_config.json`.
+- Update `Drivers & Assumptions` from canonical assumptions; model sheets read from `Drivers & Assumptions` automatically.
 
 **See [references/workflow.md](references/workflow.md)** for detailed analysis framework.
 
 ### Phase 3: Chart Generation (1-2 hours)
-Create 8-12 charts focusing on quarterly trends and what's new:
+Use `chart-creation` logic to create chart specs and 8-12 charts focusing on quarterly trends and what's new:
 - Quarterly revenue progression
 - Quarterly EPS progression
 - Quarterly margin trends
@@ -178,8 +184,9 @@ Verify content, formatting, accuracy, timeliness, and model/output consistency b
 If a model is updated as part of the earnings analysis:
 - Recalculate the workbook and scan for formula errors.
 - Run `validate_model.py` to catch active output errors, Summary-vs-DCF/Scenarios mismatches, scenario ordering issues, rating-vs-return inconsistencies, return-math errors, and terminal/WACC sanity issues.
-- Regenerate `outputs.json` from recalculated workbook cells only.
+- Regenerate `outputs.json` and `model_extracts` from recalculated workbook cells only.
 - Run `validate_outputs.py` to verify `outputs.json` equals workbook cells.
+- Regenerate affected `chart_specs`/chart assets if chart data changed.
 - Run `validate_artifacts.py` to verify the earnings report's material target prices, returns, scenario values, and valuation numbers match `outputs.json`.
 
 **See [references/best-practices.md](references/best-practices.md)** for quality checklist and common mistakes to avoid.

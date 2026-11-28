@@ -11,6 +11,10 @@ React to equity-relevant news quickly and decide whether the event is noise, a t
 
 This skill is the first-pass triage layer for public equities. It should not replace `thesis-tracker`, `model-update`, `earnings-analysis`, or `initiating-coverage`; it decides whether those skills should be used next.
 
+## Read first
+
+- `../../references/contracts/model-data-contract.md` when recommending model/data updates.
+
 ## Workflow
 
 ### Step 1: Identify the Event
@@ -75,7 +79,7 @@ Recommend one action:
 | Ignore | News is immaterial or duplicate |
 | Monitor | Relevant but not enough to update thesis/model |
 | Use `thesis-tracker` | Event affects a thesis pillar, risk, catalyst, or conviction |
-| Use `model-update` | Event changes actuals, guidance, assumptions, or valuation inputs |
+| Use `model-data-prep` + `model-update` | Event changes actuals, guidance, assumptions, segments/metrics, or valuation inputs |
 | Use `earnings-flash-reaction` | Earnings release is out but call/transcript is not yet available |
 | Use `earnings-analysis` | Full post-earnings materials are available |
 | Use `earnings-preview` | Event is upcoming earnings-related |

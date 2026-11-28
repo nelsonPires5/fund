@@ -5,64 +5,125 @@ description: Maintain and update investment theses for portfolio positions and w
 
 # Thesis Tracker
 
+## Read first
+
+- `../../references/contracts/model-data-contract.md` when thesis KPIs, thresholds, or valuation references use model data.
+
+## Modes
+
+This skill operates in two distinct modes:
+
+### Mode A: Initial Coverage (New Thesis)
+
+Used during initiating-coverage. Build a complete thesis from scratch with full structure. Output must be comprehensive — this is the institutional-quality baseline that all future updates compare against.
+
+### Mode B: Thesis Update / Thesis Check
+
+Used after an initial coverage run exists. Every update compares against the baseline thesis. Classify each new datapoint as confirming, weakening, neutral, or requiring model update.
 
 ## Workflow
 
-### Step 1: Define or Load Thesis
+### Mode A: Initial Coverage Thesis (New)
 
-If creating a new thesis:
-- **Company**: Name and ticker
-- **Position**: Long or Short
-- **Thesis statement**: 1-2 sentence core thesis (e.g., "Long ACME — margin expansion from pricing power + operating leverage as mix shifts to software")
-- **Key pillars**: 3-5 supporting arguments
-- **Key risks**: 3-5 risks that would invalidate the thesis
-- **Catalysts**: Upcoming events that could prove/disprove the thesis (earnings, product launches, regulatory decisions)
-- **Target price / valuation**: What's it worth if the thesis plays out
-- **Stop-loss trigger**: What would make you exit
+Create a comprehensive thesis with all of the following:
 
-If updating an existing thesis, ask the user for the new data point or development.
+1. **Company and position**: Name, ticker, position (Long), core thesis statement (1-2 sentences).
 
-### Step 2: Update Log
+2. **Thesis pillars** (3-5): Each pillar must have:
+   - Clear, falsifiable statement
+   - Supporting evidence (data, filings, management commentary, industry data)
+   - Counter-evidence and disconfirming signals to watch
+   - KPI thresholds tied to each pillar (e.g., "Revenue growth must stay above 15% YoY; below 10% for 2 quarters is a kill criterion")
 
-For each new data point or development:
+3. **Risk register** (8-12 risks): Each risk includes:
+   - Description and category (company-specific, industry/market, financial, macro)
+   - Probability (Low/Medium/High)
+   - Severity if triggered (Low/Medium/High)
+   - Mitigants
+   - Model/thesis impact if triggered
 
-- **Date**: When this happened
-- **Data point**: What changed (earnings beat, management departure, competitor move, etc.)
-- **Thesis impact**: Does this strengthen, weaken, or neutralize a specific pillar?
-- **Action**: No change / Increase position / Trim / Exit
-- **Updated conviction**: High / Medium / Low
+4. **Catalyst calendar**: Upcoming events with:
+   - Date (or expected quarter)
+   - Event description
+   - Expected impact on thesis (confirm/weaken/neutral)
+   - Specific KPI or pillar affected
 
-### Step 3: Thesis Scorecard
+5. **KPI thresholds and kill criteria**:
+   - 3-5 critical KPIs with green/amber/red threshold ranges
+   - Explicit kill criteria: conditions that would invalidate the thesis and trigger an exit
 
-Maintain a running scorecard:
+6. **Conviction level**: High / Medium / Low with rationale.
 
-| Pillar | Original Expectation | Current Status | Trend |
-|--------|---------------------|----------------|-------|
-| Revenue growth >20% | On track | Q3 was 22% | Stable |
-| Margin expansion | Behind | Margins flat YoY | Concerning |
-| New product launch | Pending | Delayed to Q2 | Watch |
+7. **Target price / valuation framework**: What the stock is worth if the thesis plays out, with scenario paths. Material numbers should reference `outputs.json` keys or canonical KPI/metric ids when available.
 
-### Step 4: Catalyst Calendar
+### Mode B: Thesis Update / Thesis Check
 
-Track upcoming catalysts:
+For each new data point or development since the baseline:
 
-| Date | Event | Expected Impact | Notes |
-|------|-------|-----------------|-------|
-| | | | |
+**Step 1: Load baseline** — Pull the thesis from the latest initial coverage or prior thesis-track run. Load pillars, KPI thresholds, kill criteria, risk register, catalyst calendar, and conviction.
 
-### Step 5: Output
+**Step 2: Collect new data** — Gather Koyfin estimates/actuals/consensus, price targets, news, filings, transcripts, and web/news developments since the baseline date.
 
-Thesis summary suitable for:
-- Morning meeting discussion
-- Portfolio review
-- Risk committee presentation
+**Step 3: Compare to baseline** — For each pillar and KPI:
 
-Format: Concise markdown or Word doc with the scorecard, recent updates, and current conviction level.
+| Pillar | Baseline Status | New Evidence | Counter-Evidence | Trend | Threshold Status |
+|--------|----------------|--------------|-------------------|-------|-----------------|
+| Revenue growth >20% | On track | Q3 was 22% | Competitor gaining share in APAC | Stable | Green (above 15%) |
+| Margin expansion | Behind | Margins flat YoY | Input costs rising | Concerning | Amber (flat for 2Q) |
 
-## Important Notes
+**Step 4: Classify each datapoint**:
+- **Thesis confirming**: strengthens one or more pillars
+- **Thesis weakening**: weakens one or more pillars or approaches a kill threshold
+- **Neutral/noise**: no material thesis impact
+- **Requires model update**: new data that changes estimates or valuation assumptions materially
 
-- A thesis should be falsifiable — if nothing could disprove it, it's not a thesis
-- Track disconfirming evidence as rigorously as confirming evidence
-- Review theses at least quarterly, even when nothing dramatic has happened
-- If the user manages multiple positions, offer to do a full portfolio thesis review
-- Store thesis data in a structured format so it can be referenced across sessions
+**Step 5: Update thesis tracker**:
+- Current status by pillar (vs baseline)
+- Evidence and counter-evidence per pillar
+- KPI changes with threshold breaches flagged
+- Risk/catalyst changes
+- Kill criteria status: any breached or approaching
+- Sell-side estimate/reaction summary
+- Action items and next review date
+- Updated conviction level
+
+**Step 6: Recommend** — If thesis changed materially, recommend whether to run `model-data-prep`/`model-update` next and identify affected canonical files/metrics.
+
+### Shared Output Format
+
+```markdown
+# Thesis Tracker: [TICKER]
+
+## Core Thesis
+[1-2 sentence thesis statement]
+
+## Thesis Pillars
+### Pillar 1: [Statement]
+- **Evidence**: ...
+- **Counter-evidence**: ...
+- **KPI Thresholds**: Green > X, Amber Y-Z, Red < Z
+- **Status**: On track / Watch / Concerning
+
+[Repeat for each pillar]
+
+## Risk Register
+| Risk | Category | Probability | Severity | Mitigant | Model Impact |
+|------|----------|-------------|----------|----------|-------------|
+
+## Catalyst Calendar
+| Date | Event | Expected Impact | Affected Pillar/KPI |
+|------|-------|-----------------|---------------------|
+
+## KPI Thresholds & Kill Criteria
+| KPI | Green | Amber | Red | Kill Criterion |
+|-----|-------|-------|-----|---------------|
+
+## Conviction
+High / Medium / Low — [rationale]
+
+## Action Items
+- [ ] ...
+
+## Next Review Date
+[Date]
+```

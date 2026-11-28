@@ -1,0 +1,85 @@
+{
+  "model_config": {
+    "company": {"ticker": "DEMO", "name": "Demo Company"},
+    "currency": "USD",
+    "scale": "millions",
+    "as_of": "2025-06-30",
+    "periods": [
+      {"id": "FY2025_Q1", "fiscal_year": 2025, "period": "Q1", "status": "actual"},
+      {"id": "FY2025_Q2", "fiscal_year": 2025, "period": "Q2", "status": "actual"},
+      {"id": "FY2026_Q1", "fiscal_year": 2026, "period": "Q1", "status": "estimate"},
+      {"id": "FY2026_Q2", "fiscal_year": 2026, "period": "Q2", "status": "estimate"}
+    ],
+    "scenarios": ["bear", "base", "bull"],
+    "segments": [
+      {"id": "segment_a", "label": "Segment A"},
+      {"id": "segment_b", "label": "Segment B"}
+    ],
+    "metrics": {
+      "revenue": {"label": "Revenue", "type": "currency", "format": "#,##0"},
+      "revenue_yoy_growth": {"label": "Revenue YoY Growth", "type": "percentage", "format": "0.0%"},
+      "revenue_qoq_growth": {"label": "Revenue QoQ Growth", "type": "percentage", "format": "0.0%"},
+      "cost_of_revenue": {"label": "Cost of Revenue", "type": "currency", "format": "#,##0"},
+      "gross_profit": {"label": "Gross Profit", "type": "currency", "format": "#,##0"},
+      "gross_margin": {"label": "Gross Margin", "type": "percentage", "format": "0.0%"},
+      "opex": {"label": "Total Opex", "type": "currency", "format": "#,##0"},
+      "opex_pct_revenue": {"label": "Opex % Revenue", "type": "percentage", "format": "0.0%"},
+      "capex": {"label": "CapEx", "type": "currency", "format": "#,##0"},
+      "capex_intensity": {"label": "CapEx / Revenue", "type": "percentage", "format": "0.0%"},
+      "fcf": {"label": "Free Cash Flow", "type": "currency", "format": "#,##0"},
+      "fcf_margin": {"label": "FCF Margin", "type": "percentage", "format": "0.0%"},
+      "fcf_conversion": {"label": "FCF Conversion", "type": "percentage", "format": "0.0%"}
+    },
+    "forecast_methods": {
+      "revenue": {"segment_a": "yoy_growth", "segment_b": "qoq_growth"},
+      "cost_of_revenue": {"segment_a": "margin", "segment_b": "margin"},
+      "opex": {"segment_a": "percent_of_revenue"}
+    },
+    "output_keys": {
+      "base_total_revenue_fy2026_q2": {
+        "label": "Total Revenue (FY2026 Q2 Base)",
+        "source": {"sheet": "Model - Base", "cell": "D22"},
+        "type": "currency"
+      },
+      "base_fcf_fy2026_q2": {
+        "label": "FCF (FY2026 Q2 Base)",
+        "source": {"sheet": "Model - Base", "cell": "D37"},
+        "type": "currency"
+      }
+    }
+  },
+  "actuals": {
+    "currency": "USD",
+    "scale": "millions",
+    "records": [
+      {"period": "FY2025_Q1", "metric": "revenue", "segment": "segment_a", "value": 100, "source": {"name": "demo"}},
+      {"period": "FY2025_Q2", "metric": "revenue", "segment": "segment_a", "value": 110, "source": {"name": "demo"}},
+      {"period": "FY2025_Q1", "metric": "revenue", "segment": "segment_b", "value": 50, "source": {"name": "demo"}},
+      {"period": "FY2025_Q2", "metric": "revenue", "segment": "segment_b", "value": 55, "source": {"name": "demo"}},
+      {"period": "FY2025_Q1", "metric": "cost_of_revenue", "segment": "segment_a", "value": 35, "source": {"name": "demo"}},
+      {"period": "FY2025_Q2", "metric": "cost_of_revenue", "segment": "segment_a", "value": 39, "source": {"name": "demo"}},
+      {"period": "FY2025_Q1", "metric": "cost_of_revenue", "segment": "segment_b", "value": 23, "source": {"name": "demo"}},
+      {"period": "FY2025_Q2", "metric": "cost_of_revenue", "segment": "segment_b", "value": 25, "source": {"name": "demo"}},
+      {"period": "FY2025_Q1", "metric": "opex", "segment": null, "value": 30, "source": {"name": "demo"}},
+      {"period": "FY2025_Q2", "metric": "opex", "segment": null, "value": 32, "source": {"name": "demo"}},
+      {"period": "FY2025_Q1", "metric": "capex", "segment": null, "value": -15, "source": {"name": "demo"}},
+      {"period": "FY2025_Q2", "metric": "capex", "segment": null, "value": -18, "source": {"name": "demo"}}
+    ]
+  },
+  "assumptions": {
+    "assumptions": [
+      {"scenario": "base", "period": "FY2026_Q1", "metric": "revenue_yoy_growth", "segment": "segment_a", "value": 0.10},
+      {"scenario": "base", "period": "FY2026_Q2", "metric": "revenue_yoy_growth", "segment": "segment_a", "value": 0.12},
+      {"scenario": "base", "period": "FY2026_Q1", "metric": "revenue_qoq_growth", "segment": "segment_b", "value": 0.04},
+      {"scenario": "base", "period": "FY2026_Q2", "metric": "revenue_qoq_growth", "segment": "segment_b", "value": 0.03},
+      {"scenario": "base", "period": "FY2026_Q1", "metric": "gross_margin", "segment": "segment_a", "value": 0.65},
+      {"scenario": "base", "period": "FY2026_Q2", "metric": "gross_margin", "segment": "segment_a", "value": 0.66},
+      {"scenario": "base", "period": "FY2026_Q1", "metric": "gross_margin", "segment": "segment_b", "value": 0.55},
+      {"scenario": "base", "period": "FY2026_Q2", "metric": "gross_margin", "segment": "segment_b", "value": 0.56},
+      {"scenario": "base", "period": "FY2026_Q1", "metric": "opex_pct_revenue", "segment": "segment_a", "value": 0.20},
+      {"scenario": "base", "period": "FY2026_Q2", "metric": "opex_pct_revenue", "segment": "segment_a", "value": 0.19},
+      {"scenario": "base", "period": "FY2026_Q1", "metric": "capex_intensity", "segment": null, "value": 0.12},
+      {"scenario": "base", "period": "FY2026_Q2", "metric": "capex_intensity", "segment": null, "value": 0.11}
+    ]
+  }
+}

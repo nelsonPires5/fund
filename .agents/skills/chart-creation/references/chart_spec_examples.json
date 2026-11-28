@@ -1,0 +1,248 @@
+{
+  "$description": "Canonical chart_spec examples for every supported chart_type. Use these as templates when authoring chart specs from model data.",
+
+  "bar_line": {
+    "id": "msft_revenue_growth",
+    "title": "Revenue and YoY Growth",
+    "subtitle": "Microsoft Corporation (MSFT), FY2021–FY2027E",
+    "takeaway": "Revenue growth decelerates from ~16% to ~13% as base effect compounds, but absolute dollars continue to scale.",
+    "chart_type": "bar_line",
+    "unit": "USD mm",
+    "theme": "light",
+    "x_labels": ["FY2022", "FY2023", "FY2024", "FY2025E", "FY2026E", "FY2027E"],
+    "bar_series": [
+      {
+        "name": "Revenue",
+        "metric": "total_revenue",
+        "axis": "left",
+        "color": "#4472C4",
+        "format": "currency",
+        "data": [198270, 211915, 245122, 277000, 313000, 353690],
+        "estimate_mask": [false, false, false, true, true, true],
+        "source_key": "outputs.total_revenue"
+      }
+    ],
+    "line_series": [
+      {
+        "name": "YoY Growth",
+        "metric": "revenue_yoy_growth",
+        "axis": "right",
+        "color": "#ED7D31",
+        "format": "percent",
+        "data": [18.0, 6.9, 15.7, 13.0, 13.0, 13.0],
+        "estimate_mask": [false, false, false, true, true, true],
+        "source_key": "outputs.revenue_yoy_growth"
+      }
+    ],
+    "sources": [
+      {"name": "Company filings", "type": "actuals"},
+      {"name": "Model outputs", "type": "model"},
+      {"name": "Koyfin", "type": "data"}
+    ]
+  },
+
+  "stacked_bar": {
+    "id": "msft_revenue_by_segment",
+    "title": "Revenue by Segment",
+    "subtitle": "Microsoft Corporation (MSFT), FY2022–FY2027E",
+    "takeaway": "Intelligent Cloud surpasses Productivity & Business Processes as the largest segment as Azure growth compounds.",
+    "chart_type": "stacked_bar",
+    "unit": "USD mm",
+    "theme": "light",
+    "x_labels": ["FY2022", "FY2023", "FY2024", "FY2025E", "FY2026E", "FY2027E"],
+    "series": [
+      {
+        "name": "Productivity & Business Processes",
+        "metric": "segment_revenue_pbp",
+        "color": "#4472C4",
+        "data": [63364, 69274, 77728, 86000, 95000, 105000],
+        "estimate_mask": [false, false, false, true, true, true],
+        "source_key": "outputs.segment_revenue_pbp"
+      },
+      {
+        "name": "Intelligent Cloud",
+        "metric": "segment_revenue_ic",
+        "color": "#ED7D31",
+        "data": [74707, 87909, 105362, 124000, 145000, 168000],
+        "estimate_mask": [false, false, false, true, true, true],
+        "source_key": "outputs.segment_revenue_ic"
+      },
+      {
+        "name": "More Personal Computing",
+        "metric": "segment_revenue_mpc",
+        "color": "#A5A5A5",
+        "data": [60199, 54732, 62032, 67000, 73000, 80690],
+        "estimate_mask": [false, false, false, true, true, true],
+        "source_key": "outputs.segment_revenue_mpc"
+      }
+    ],
+    "show_total_labels": true,
+    "sources": [
+      {"name": "Company filings", "type": "actuals"},
+      {"name": "Model outputs", "type": "model"}
+    ]
+  },
+
+  "line": {
+    "id": "msft_margin_trends",
+    "title": "Margin Trends",
+    "subtitle": "Microsoft Corporation (MSFT), FY2022–FY2027E",
+    "takeaway": "Gross margin holds near 69%; operating margin expands ~100 bps as opex leverage offsets Azure mix shift.",
+    "chart_type": "line",
+    "unit": "%",
+    "theme": "light",
+    "x_labels": ["FY2022", "FY2023", "FY2024", "FY2025E", "FY2026E", "FY2027E"],
+    "series": [
+      {
+        "name": "Gross Margin",
+        "metric": "gross_margin",
+        "axis": "left",
+        "color": "#4472C4",
+        "format": "percent",
+        "data": [68.4, 68.9, 69.4, 69.0, 69.2, 69.3],
+        "estimate_mask": [false, false, false, true, true, true],
+        "source_key": "outputs.gross_margin"
+      },
+      {
+        "name": "Operating Margin",
+        "metric": "operating_margin",
+        "axis": "left",
+        "color": "#ED7D31",
+        "format": "percent",
+        "data": [41.6, 41.2, 44.6, 44.8, 45.5, 45.8],
+        "estimate_mask": [false, false, false, true, true, true],
+        "source_key": "outputs.operating_margin"
+      },
+      {
+        "name": "Net Margin",
+        "metric": "net_margin",
+        "axis": "left",
+        "color": "#70AD47",
+        "format": "percent",
+        "data": [36.7, 34.1, 36.4, 36.0, 36.5, 36.8],
+        "estimate_mask": [false, false, false, true, true, true],
+        "source_key": "outputs.net_margin"
+      }
+    ],
+    "sources": [
+      {"name": "Company filings", "type": "actuals"},
+      {"name": "Model outputs", "type": "model"}
+    ]
+  },
+
+  "heatmap": {
+    "id": "msft_dcf_sensitivity",
+    "title": "DCF Sensitivity: WACC vs Terminal Growth",
+    "subtitle": "Microsoft Corporation (MSFT), Base Case Fair Value per Share",
+    "takeaway": "Base case fair value of ~$480/sh sits comfortably above current price. Downside to ~$410 at WACC 10% / TG 2.0%.",
+    "chart_type": "heatmap",
+    "unit": "USD / share",
+    "theme": "light",
+    "row_label": "WACC",
+    "col_label": "Terminal Growth",
+    "rows": ["8.0%", "8.5%", "9.0%", "9.5%", "10.0%"],
+    "columns": ["2.0%", "2.5%", "3.0%", "3.5%", "4.0%"],
+    "values": [
+      [535, 575, 625, 690, 775],
+      [490, 525, 565, 615, 680],
+      [450, 480, 515, 555, 605],
+      [415, 440, 470, 505, 545],
+      [385, 405, 430, 460, 495]
+    ],
+    "base_case": {"row": 2, "col": 1},
+    "current_price": 425.50,
+    "color_scale": "RdYlGn",
+    "sources": [
+      {"name": "Model DCF", "type": "model"},
+      {"name": "Koyfin", "type": "data", "note": "Current price"}
+    ]
+  },
+
+  "football_field": {
+    "id": "msft_valuation_football_field",
+    "title": "Valuation Football Field",
+    "subtitle": "Microsoft Corporation (MSFT), Fair Value Range by Methodology",
+    "takeaway": "Model target of $480 falls within DCF range. P/E and EV/EBITDA corroborate $400–$500. Current price $425.50 implies ~13% upside.",
+    "chart_type": "football_field",
+    "unit": "USD / share",
+    "theme": "light",
+    "current_price": 425.50,
+    "model_target": 480,
+    "ranges": [
+      {"method": "DCF (Base)", "low": 440, "high": 520, "target": 480},
+      {"method": "DCF (Bear)", "low": 370, "high": 430, "target": 400},
+      {"method": "DCF (Bull)", "low": 520, "high": 630, "target": 575},
+      {"method": "P/E NTM", "low": 400, "high": 500, "target": 450},
+      {"method": "EV/EBITDA NTM", "low": 420, "high": 510, "target": 465},
+      {"method": "FCF Yield", "low": 390, "high": 490, "target": 440},
+      {"method": "Dividend Discount", "low": 350, "high": 410, "target": 380}
+    ],
+    "sources": [
+      {"name": "Model outputs", "type": "model"},
+      {"name": "Koyfin", "type": "data", "note": "Current price and consensus multiples"}
+    ]
+  },
+
+  "stock_target": {
+    "id": "msft_stock_target",
+    "title": "Price Target Snapshot",
+    "subtitle": "Microsoft Corporation (MSFT), LTM Price History and Targets",
+    "takeaway": "Current price $425.50 sits ~11% below model target of $480 and ~7% below consensus average of $458.",
+    "chart_type": "stock_target",
+    "unit": "USD",
+    "theme": "light",
+    "price_history": [
+      {"date": "2025-06-01", "value": 380.00},
+      {"date": "2025-07-01", "value": 395.00},
+      {"date": "2025-08-01", "value": 405.00},
+      {"date": "2025-09-01", "value": 388.00},
+      {"date": "2025-10-01", "value": 400.00},
+      {"date": "2025-11-01", "value": 415.00},
+      {"date": "2025-12-01", "value": 430.00},
+      {"date": "2026-01-01", "value": 445.00},
+      {"date": "2026-02-01", "value": 435.00},
+      {"date": "2026-03-01", "value": 420.00},
+      {"date": "2026-04-01", "value": 410.00},
+      {"date": "2026-05-01", "value": 425.50}
+    ],
+    "current_price": 425.50,
+    "model_target": 480.00,
+    "consensus_target": 458.00,
+    "consensus_high": 550.00,
+    "consensus_low": 380.00,
+    "target_date": "2026-05-30",
+    "sources": [
+      {"name": "Koyfin", "type": "data", "note": "Price history and consensus"},
+      {"name": "Model outputs", "type": "model", "note": "Model target"}
+    ]
+  },
+
+  "table": {
+    "id": "msft_key_metrics_table",
+    "title": "Key Financial Metrics",
+    "subtitle": "Microsoft Corporation (MSFT), FY2024–FY2027E",
+    "takeaway": "Revenue scales to $354 bn by FY2027E with operating margins holding above 45%.",
+    "chart_type": "table",
+    "unit": "",
+    "theme": "light",
+    "columns": [
+      {"key": "metric", "label": "Metric"},
+      {"key": "fy2024", "label": "FY2024"},
+      {"key": "fy2025e", "label": "FY2025E"},
+      {"key": "fy2026e", "label": "FY2026E"},
+      {"key": "fy2027e", "label": "FY2027E"}
+    ],
+    "rows": [
+      {"metric": "Revenue (USD mm)", "fy2024": "245,122", "fy2025e": "277,000", "fy2026e": "313,000", "fy2027e": "353,690"},
+      {"metric": "YoY Growth", "fy2024": "15.7%", "fy2025e": "13.0%", "fy2026e": "13.0%", "fy2027e": "13.0%"},
+      {"metric": "Gross Margin", "fy2024": "69.4%", "fy2025e": "69.0%", "fy2026e": "69.2%", "fy2027e": "69.3%"},
+      {"metric": "Operating Margin", "fy2024": "44.6%", "fy2025e": "44.8%", "fy2026e": "45.5%", "fy2027e": "45.8%"},
+      {"metric": "Net Income (USD mm)", "fy2024": "88,136", "fy2025e": "99,720", "fy2026e": "114,245", "fy2027e": "130,155"},
+      {"metric": "FCF (USD mm)", "fy2024": "74,070", "fy2025e": "82,000", "fy2026e": "93,500", "fy2027e": "106,100"}
+    ],
+    "sources": [
+      {"name": "Company filings", "type": "actuals"},
+      {"name": "Model outputs", "type": "model"}
+    ]
+  }
+}

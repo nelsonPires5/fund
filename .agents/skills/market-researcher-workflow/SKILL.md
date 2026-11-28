@@ -11,6 +11,11 @@ Coordinate the right skills for sector, thematic, and competitive market researc
 
 This workflow is for sectors, themes, and peer groups. For single-name post-earnings updates, use `earnings-reviewer-workflow`.
 
+## Read first
+
+- `../../references/style/chart-style-guide.md` when charts/visuals are produced.
+- `../../references/style/deck-design-system.md` when HTML presentations are produced.
+
 ## Skill Map
 
 | Situation | Use |
@@ -20,7 +25,8 @@ This workflow is for sectors, themes, and peer groups. For single-name post-earn
 | Build peer valuation table | `comps-analysis` |
 | Find names that express a theme | `idea-generation` |
 | Create formal initiation on one company | `initiating-coverage` |
-| Produce slides | `pptx-author` |
+| Produce reusable charts | `chart-creation` |
+| Produce slides | `pptx-author` / `html-presentation-author` |
 | Produce tables/model workbook | `xlsx-author` |
 
 ## Workflow

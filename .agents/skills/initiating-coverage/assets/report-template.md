@@ -5,15 +5,15 @@ This template provides the structure for creating a comprehensive equity researc
 **NOTE:** In this repository, the default report artifact is `report.md` in the active run folder. Create DOCX only if the user explicitly requests it.
 
 **CRITICAL REQUIREMENTS:**
-1. **Generate 20-30+ chart/images** using Python (matplotlib/plotly) or curated screenshots before assembling the report
-2. **Store visuals under `<run>/assets/charts/` or `<run>/assets/screenshots/`**; raw screenshots remain under `<run>/data/raw/`
-3. **Reference actual image files** from `report.md` at appropriate locations
+1. **Generate reusable chart specs plus final chart/images** using the Task 4 chart workflow before assembling the report
+2. **Store specs under `<run>/data/normalized/chart_specs/` and visuals under `<run>/assets/charts/` or `<run>/assets/screenshots/`**; raw screenshots remain under `<run>/data/raw/`
+3. **Reference actual final image files** from `report.md` at appropriate locations; chart data must trace to specs/model outputs/source data
 4. **If DOCX is requested**: use DOCX skill to create professional report with proper styles, headers/footers, formatting, and embedded images.
 
 **CRITICAL FORMATTING GUIDANCE:**
 - **MAXIMUM DENSITY**: Every page should be packed with information. Intersperse text, charts, and tables throughout.
 - **NO ORPHANED SECTIONS**: Never have a section header alone or a single chart on its own page.
-- **20-30+ ACTUAL CHART IMAGES**: Generate charts as image files under `<run>/assets/charts/`, then reference them within text sections (or embed with DOCX skill if requested).
+- **ACTUAL FINAL CHART IMAGES**: Generate chart specs and final images under `<run>/data/normalized/chart_specs/` and `<run>/assets/charts/`, then reference them within text sections (or embed with DOCX skill if requested). Avoid redundant visuals with duplicate messages.
 
 ---
 
@@ -28,7 +28,7 @@ This template provides the structure for creating a comprehensive equity researc
 - Contains 3-4 detailed bullet points with ■ character
 - Each bullet has **bold topic header** followed by 3-5 sentence explanation
 - Bottom section has financial and valuation metrics table
-- All charts must have figure numbers (Figure 1, Figure 2, etc.) with source lines
+- All charts must have clear captions/source lines. Figure numbering belongs in captions/index/filename, not inside the chart image title.
 
 ### Layout Structure
 
@@ -53,9 +53,10 @@ Enterprise Value:   $[XX.X]B
 
 **TOP RIGHT - STOCK PRICE PERFORMANCE:**
 ```
-Figure 1 - [Company Name] Stock Price Performance
+[Company Name] Stock Price Performance
 [Line chart showing stock price over 12-24 months with benchmark comparison]
-Source: Company data, [Firm Name] estimates.
+Caption: Figure 1. Stock price performance
+Source: Company data, [Firm Name] estimates; Path: assets/charts/...
 ```
 
 **MAIN CONTENT - GRAY HEADER BAR:**
@@ -105,38 +106,40 @@ Source: Company data, [Firm Name] estimates.
 
 ---
 
-## FIGURE NUMBERING AND FORMATTING STANDARDS
+## FIGURE CAPTION AND FORMATTING STANDARDS
 
-**CRITICAL**: All charts, graphs, and tables must follow strict figure numbering conventions used in professional equity research.
+**CRITICAL**: All charts, graphs, and tables must follow the shared chart style guide.
 
-### Figure Numbering Format
+### Figure Caption Format
 
 **Every chart/table must have:**
-1. **Sequential numbering**: Figure 1, Figure 2, Figure 3, etc. (continue sequentially throughout entire report)
-2. **Descriptive title**: "Figure X - [Company] [Specific Metric] [Type of Chart/Analysis]"
-3. **Source line** (always at bottom): "Source: Company data, [Firm Name] estimates."
+1. **Sequential caption numbering**: Figure 1, Figure 2, Figure 3, etc. in the report text/caption.
+2. **Clean chart title**: visible chart title should be descriptive without `Figure X -` or `Chart X:` prefix.
+3. **Source/path line** (always at bottom or caption): "Source: Company data, [Firm Name] estimates. Path: assets/charts/..."
 
 **Examples:**
-- Figure 1 - [Company] Stock Price Performance
-- Figure 2 - [Company] Historical and Projected Revenue Mix by Product
-- Figure 3 - [Company] Revenue by Geographic Region
-- Figure 4 - [Product Name] Revenue and Price per Patient per Year
-- Figure 5 - [Company] Gross Margin Evolution
-- Figure 6 - DCF Sensitivity Analysis ($/share)
-- Figure 7 - Valuation Football Field
+- Caption: Figure 1. [Company] stock price performance
+- Caption: Figure 2. [Company] historical and projected revenue mix by product
+- Caption: Figure 3. [Company] revenue by geographic region
+- Caption: Figure 4. [Product Name] revenue and price per patient per year
+- Caption: Figure 5. [Company] gross margin evolution
+- Caption: Figure 6. DCF sensitivity analysis ($/share)
+- Caption: Figure 7. Valuation football field
 
 ### Caption Format
 
 ```
-Figure X - [Descriptive Title]
+[Chart title without figure prefix]
 [Chart/Table/Graph content]
-Source: Company data, [Firm Name] estimates.
+Caption: Figure X. [Descriptive title]
+Source: Company data, [Firm Name] estimates. Path: assets/charts/...
 ```
 
 For tables with multiple data sources:
 ```
-Figure X - [Descriptive Title]
+[Table title without figure prefix]
 [Table content]
+Caption: Figure X. [Descriptive title]
 Source: Company filings, FactSet, [Firm Name] estimates.
 ```
 
@@ -745,9 +748,9 @@ Catalysts:
 
 ## GRAPHICS & CHARTS TO INCLUDE
 
-**TARGET: 20-30+ charts throughout the report**
+**TARGET: comprehensive useful visuals throughout the report**
 
-**CRITICAL PRINCIPLE**: Charts should be embedded within text sections, NOT grouped on separate pages. Every page (except TOC) should have at least one chart or table.
+**CRITICAL PRINCIPLE**: Charts should be embedded within text sections, NOT grouped on separate pages. Use chart specs/final assets from Task 4, avoid duplicate-message visuals, and move dense extras to appendix when needed.
 
 ### Page 1 - Executive Summary (3 charts)
 1. Revenue/ARR growth trajectory (line chart, historical + projected)
@@ -802,11 +805,12 @@ Catalysts:
 38. Price target scenarios (bar with upside/downside)
 
 **Chart Style Guidelines:**
+- Follow `.agents/references/style/chart-style-guide.md`
 - **Consistent color scheme** throughout (pick 3-5 brand colors)
 - **Professional fonts** (Arial, Calibri, or similar)
-- **Clear labels and legends** on every chart
-- **Source notes** at bottom of each chart
-- **High information density** - use chart space efficiently
+- **Clear labels and legends** on every chart; legends outside plot area by default
+- **Source/path notes** at bottom of each chart
+- **High information density without clutter** - split overcrowded charts
 - **Mix of chart types** for visual interest
 - **Annotations** to highlight key insights
 - **Embedded in text** - never standalone pages
@@ -822,7 +826,7 @@ Catalysts:
 
 3. **NO ORPHANED SECTIONS:** Never have a section header alone, or a single chart/table on its own page. Always combine elements. Example: DON'T put "Financial Snapshot" on page 6 by itself - integrate it with surrounding content.
 
-4. **20-30+ CHARTS:** Include extensive graphics throughout, with specific emphasis on:
+4. **COMPREHENSIVE CHART COVERAGE:** Include extensive useful graphics throughout, with specific emphasis on:
    - **Revenue by product/segment** (stacked area chart)
    - **Revenue by geography** (stacked bar chart)
    - **Financial performance trends** (multiple charts)

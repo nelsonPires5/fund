@@ -9,6 +9,12 @@ description: Real DCF (Discounted Cash Flow) model creation for equity valuation
 
 This skill creates institutional-quality single-company DCF / valuation models following investment banking standards and the repo's hybrid workbook architecture. Each analysis produces a detailed Excel model with sector-native operating drivers, intrinsic valuation, sensitivity tables, and a dedicated scenario/return framework. Peer/comps analysis is external by default and should not be embedded as a company-model worksheet.
 
+## Read first
+
+- `../../references/contracts/model-data-contract.md`
+- `../../references/style/workbook-style-guide.md`
+- `../xlsx-author/references/model_workbook_conventions.md`
+
 ## Tools
 
 - Default to using all of the information provided by the user and MCP servers available for data sourcing.
@@ -41,10 +47,13 @@ hdr.format.font.color = "#FFFFFF";
 
 This applies to every merged section header in the DCF (market data, scenario blocks, cash flow projection, terminal value, valuation summary, sensitivity tables).
 
-**Formulas Over Hardcodes (NON-NEGOTIABLE):**
+**Canonical Data + Formulas Over Hardcodes (NON-NEGOTIABLE):**
+- For run workspaces, create/update canonical `actuals.json`, `model_config.json`, and `assumptions.json` before building/updating `model.xlsx`.
+- Metric type/format comes from `model_config.metrics`; never infer percentage/currency from numeric values.
+- Forecast assumptions should usually be drivers (YoY/QoQ growth, margins, capex intensity, volumes/prices), not hardcoded forecast revenue/cost/capex dollars.
 - Every projection, margin, discount factor, PV, and sensitivity cell MUST be a live Excel formula — never a value computed in Python and written as a number
 - When using openpyxl: `ws["D20"] = "=D19*(1+$B$8)"` is correct; `ws["D20"] = calculated_revenue` is WRONG
-- The only hardcoded numbers permitted are: (1) raw historical inputs, (2) assumption drivers (growth rates, WACC inputs, terminal g), (3) current market data (share price, debt balance)
+- The only hardcoded numbers permitted are: (1) raw historical inputs from canonical actuals/source data, (2) assumption drivers from `assumptions.json`/Drivers & Assumptions (growth rates, margins, capex intensity, WACC inputs, terminal g), (3) current market data (share price, debt balance)
 - If you catch yourself computing something in Python and writing the result — STOP. The model must flex when the user changes an assumption.
 
 **Verify Step-by-Step With the User (DO NOT build end-to-end):**
@@ -92,7 +101,7 @@ This applies to every merged section header in the DCF (market data, scenario bl
 
 **Scenario Architecture:**
 - Three separate scenario model sheets: `Model - Bear`, `Model - Base`, `Model - Bull`, all generated from the same template and all read-only from `Drivers & Assumptions`. User never edits model sheets directly.
-- `Drivers & Assumptions` holds common + company-specific driver assumptions with quarterly, line-item-specific Bear/Base/Bull values.
+- `Drivers & Assumptions` is generated from/kept aligned with canonical `assumptions.json` and holds common + company-specific driver assumptions with quarterly, line-item-specific Bear/Base/Bull values.
 - No in-sheet scenario rows or case selectors; each sheet is a self-contained full quarterly P&L/BS/CF for one scenario.
 - The `DCF` sheet references the three model sheets to compute Bear/Base/Bull price targets — one set of DCF calculations that reads from `Model - Bear`, `Model - Base`, `Model - Bull`.
 - Build a dedicated `Scenarios` sheet for forward-return analysis. It MUST include 1-year return and 3-year return/IRR for Bear/Base/Bull cases, plus exit-multiple scenarios across holding periods. Sources DCF values from `DCF`.
@@ -102,7 +111,7 @@ This applies to every merged section header in the DCF (market data, scenario bl
 
 ### Step 1: Data Retrieval and Validation
 
-Fetch data from MCP servers, user provided data, and the web.
+Fetch data from MCP servers, user provided data, and the web. Preserve source/raw data separately, then create canonical model-ready files (`actuals.json`, `model_config.json`, `assumptions.json`, and consensus when available) before workbook construction.
 
 **Data Sources Priority:**
 1. **MCP Servers** (if configured) - Structured financial data from providers like Daloopa
